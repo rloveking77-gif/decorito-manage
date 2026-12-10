@@ -1,0 +1,14 @@
+
+{
+  "name": "Decorito Manager",
+  "short_name": "Decorito",
+  "description": "مدیریت مشتریان و فاکتورهای دکوریتو",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f8",
+  "theme_color": "#172033"
+}
