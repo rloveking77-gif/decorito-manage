@@ -334,6 +334,255 @@ on("add-invoice-item", "click", addInvoiceItem);
 // محاسبه مجدد هنگام تغییر تخفیف
 on("invoice-discount", "input", calculateInvoiceTotal);
 
+
+// ==========================================
+// ثبت و نمایش فاکتورها
+// ==========================================
+
+// نمایش فهرست فاکتورهای ثبت‌شده
+async function loadInvoices() {
+  const invoiceList = $("invoice-list");
+  if (!invoiceList) return;
+
+  try {
+    const allInvoices = await getAllRecords("invoices");
+
+    const invoices = allInvoices
+      .filter(invoice => invoice.type === "invoice")
+      .sort((a, b) => b.id - a.id);
+
+    invoiceList.replaceChildren();
+
+    if (invoices.length === 0) {
+      invoiceList.textContent = "هنوز فاکتوری ثبت نشده است.";
+      return;
+    }
+
+    invoices.forEach(invoice => {
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "background:#fafbfc;border:1px solid #e8ebf0;" +
+        "border-radius:12px;padding:15px;margin-bottom:12px;";
+
+      const title = document.createElement("h4");
+      title.textContent =
+        "فاکتور شماره " + invoice.invoiceNumber;
+      title.style.margin = "0 0 10px";
+
+      const customer = document.createElement("p");
+      customer.textContent =
+        "مشتری: " + (invoice.customerSnapshot?.name || "نامشخص");
+
+      const date = document.createElement("p");
+      date.textContent = "تاریخ: " + (invoice.date || "-");
+
+      const total = document.createElement("p");
+      total.textContent =
+        "مبلغ نهایی: " + formatAmount(invoice.finalTotal);
+
+      total.style.cssText =
+        "font-weight:bold;color:#167647;margin:10px 0;";
+
+      const details = document.createElement("p");
+      details.textContent =
+        "تعداد خدمات: " + invoice.items.length;
+
+      [customer, date, details].forEach(item => {
+        item.style.cssText =
+          "font-size:13px;color:#687386;margin:6px 0;";
+      });
+
+      card.append(title, customer, date, details, total);
+      invoiceList.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("خطا در بارگذاری فاکتورها:", error);
+    showMessage("دریافت فهرست فاکتورها ناموفق بود.");
+  }
+}
+
+
+// ثبت فاکتور جدید
+on("invoice-form", "submit", async event => {
+  event.preventDefault();
+
+  const customerId = Number(invoiceCustomer.value);
+  const customer = customers.find(
+    item => Number(item.id) === customerId
+  );
+
+  if (!customer) {
+    showMessage("لطفاً مشتری فاکتور را انتخاب کنید.");
+    return;
+  }
+
+  const date = invoiceDate.value;
+
+  if (!date) {
+    showMessage("لطفاً تاریخ فاکتور را وارد کنید.");
+    return;
+  }
+
+  const cards = invoiceItems.querySelectorAll(".invoice-item-card");
+
+  if (cards.length === 0) {
+    showMessage("حداقل یک خدمت به فاکتور اضافه کنید.");
+    return;
+  }
+
+  const items = [];
+  let subtotal = 0;
+
+  for (const card of cards) {
+    const name = card.querySelector(".invoice-item-name").value.trim();
+    const unit = card.querySelector(".invoice-item-unit").value;
+
+    const quantity = Number(
+      card.querySelector(".invoice-item-quantity").value
+    ) || 0;
+
+    const price = Number(
+      card.querySelector(".invoice-item-price").value
+    ) || 0;
+
+    const agreedAmount = Number(
+      card.querySelector(".invoice-item-agreed").value
+    ) || 0;
+
+    if (!name) {
+      showMessage("نام تمام خدمات را وارد کنید.");
+      return;
+    }
+
+    let itemTotal = 0;
+
+    if (unit === "agreed") {
+      if (!Number.isSafeInteger(agreedAmount) || agreedAmount <= 0) {
+        showMessage("مبلغ توافقی هر خدمت باید بیشتر از صفر باشد.");
+        return;
+      }
+
+      itemTotal = agreedAmount;
+
+    } else {
+      if (
+        !Number.isFinite(quantity) ||
+        quantity <= 0 ||
+        !Number.isSafeInteger(price) ||
+        price <= 0
+      ) {
+        showMessage("مقدار و قیمت هر خدمت را به‌درستی وارد کنید.");
+        return;
+      }
+
+      itemTotal = quantity * price;
+    }
+
+    if (!Number.isSafeInteger(itemTotal) || itemTotal <= 0) {
+      showMessage("مبلغ یکی از خدمات معتبر نیست.");
+      return;
+    }
+
+    items.push({
+      name,
+      unit,
+      quantity: unit === "agreed" ? null : quantity,
+      unitPrice: unit === "agreed" ? null : price,
+      agreedAmount: unit === "agreed" ? agreedAmount : null,
+      total: itemTotal
+    });
+
+    subtotal += itemTotal;
+  }
+
+  if (!Number.isSafeInteger(subtotal)) {
+    showMessage("مجموع مبلغ فاکتور بیش از حد مجاز است.");
+    return;
+  }
+
+  const discount = Math.max(
+    0,
+    Math.floor(Number(invoiceDiscount.value) || 0)
+  );
+
+  const validDiscount = Math.min(discount, subtotal);
+  const finalTotal = subtotal - validDiscount;
+
+  const discountPercent = subtotal > 0
+    ? (validDiscount / subtotal) * 100
+    : 0;
+
+  const invoiceData = {
+    type: "invoice",
+    customerId,
+    customerSnapshot: {
+      name: customer.name || "",
+      phone: customer.phone || "",
+      phone2: customer.phone2 || "",
+      address: customer.address || ""
+    },
+    date,
+    description: $("invoice-description").value.trim(),
+    items,
+    subtotal,
+    discount: validDiscount,
+    discountPercent,
+    finalTotal,
+    createdAt: new Date().toISOString()
+  };
+
+  const saveButton = $("save-invoice");
+
+  try {
+    if (saveButton) {
+      saveButton.disabled = true;
+      saveButton.textContent = "در حال ثبت...";
+    }
+
+    // ذخیره اولیه و دریافت شناسه خودکار
+    const newId = await addRecord("invoices", invoiceData);
+
+    // ساخت شماره فاکتور بر اساس شناسه دیتابیس
+    invoiceData.id = newId;
+    invoiceData.invoiceNumber =
+      "D-" + String(newId).padStart(5, "0");
+
+    await updateRecord("invoices", invoiceData);
+
+    showMessage(
+      "فاکتور شماره " + invoiceData.invoiceNumber +
+      " با موفقیت ثبت شد."
+    );
+
+    invoiceForm.reset();
+
+    invoiceItems.replaceChildren();
+
+    const placeholder = document.createElement("p");
+    placeholder.textContent = "هنوز خدمتی اضافه نشده است.";
+    invoiceItems.appendChild(placeholder);
+
+    invoiceItemCounter = 0;
+
+    calculateInvoiceTotal();
+
+    await loadInvoices();
+
+  } catch (error) {
+    console.error("خطا در ثبت فاکتور:", error);
+    showMessage("ثبت فاکتور ناموفق بود. اطلاعات را بررسی کنید.");
+
+  } finally {
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = "ثبت فاکتور";
+    }
+  }
+});
+
+
 // ==========================================
 // 3. راه‌اندازی برنامه
 // ==========================================
@@ -397,6 +646,9 @@ document.querySelectorAll("[data-page]").forEach(button => {
 
     if (page === "expenses") {
       await loadExpenses();
+if (page === "invoices") {
+  await loadInvoices();
+}
     }
   });
 });
