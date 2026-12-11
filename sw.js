@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "decorito-v8";
+const CACHE_NAME = "decorito-v9";
 
 const FILES_TO_CACHE = [
   "./",
