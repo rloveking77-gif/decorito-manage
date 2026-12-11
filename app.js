@@ -634,6 +634,7 @@ function showPage(page) {
 
 // منوی اصلی و دکمه‌های بازگشت
 
+
 document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", async () => {
     const page = button.dataset.page;
@@ -646,12 +647,14 @@ document.querySelectorAll("[data-page]").forEach(button => {
 
     if (page === "expenses") {
       await loadExpenses();
-if (page === "invoices") {
-  await loadInvoices();
-}
+    }
+
+    if (page === "invoices") {
+      await loadInvoices();
     }
   });
 });
+
 
 // بازگشت به صفحه اصلی
 
