@@ -28,6 +28,18 @@ const $ = (id) => document.getElementById(id);
 const dashboardView = $("dashboard-view");
 const customerForm = $("customer-form");
 const customerList = $("customer-list");
+// عناصر بخش فاکتورها
+const invoiceForm = $("invoice-form");
+const invoiceCustomer = $("invoice-customer");
+const invoiceDate = $("invoice-date");
+const invoiceItems = $("invoice-items");
+const addInvoiceItemButton = $("add-invoice-item");
+const invoiceDiscount = $("invoice-discount");
+const invoiceSubtotal = $("invoice-subtotal");
+const invoiceDiscountPercent = $("invoice-discount-percent");
+const invoiceFinalTotal = $("invoice-final-total");
+
+let invoiceItemCounter = 0;
 const customerSearch = $("customer-search");
 
 const customerId = $("customer-id");
@@ -74,6 +86,250 @@ function showMessage(message) {
 function formatAmount(amount) {
   return Number(amount || 0).toLocaleString("fa-IR") + " تومان";
 }
+
+// ==========================================
+// سیستم افزودن خدمات به فاکتور
+// ==========================================
+
+// ساخت یک ورودی
+function createInvoiceInput(labelText, type, placeholder) {
+  const wrapper = document.createElement("div");
+  wrapper.style.cssText = "flex:1;min-width:110px;";
+
+  const label = document.createElement("label");
+  label.textContent = labelText;
+  label.style.display = "block";
+
+  const input = document.createElement("input");
+  input.type = type;
+  input.placeholder = placeholder || "";
+  input.style.width = "100%";
+  input.style.boxSizing = "border-box";
+
+  if (type === "number") {
+    input.min = "0";
+    input.step = "any";
+  }
+
+  wrapper.append(label, input);
+
+  return { wrapper, input };
+}
+
+// افزودن یک خدمت به فاکتور
+function addInvoiceItem() {
+  if (!invoiceItems) return;
+
+  invoiceItemCounter++;
+
+  const card = document.createElement("div");
+  card.className = "invoice-item-card";
+  card.dataset.itemId = invoiceItemCounter;
+
+  card.style.cssText =
+    "background:#fafbfc;border:1px solid #e8ebf0;" +
+    "border-radius:12px;padding:14px;margin-bottom:12px;";
+
+  const heading = document.createElement("div");
+  heading.style.cssText =
+    "display:flex;justify-content:space-between;" +
+    "align-items:center;margin-bottom:12px;";
+
+  const title = document.createElement("strong");
+  title.textContent = "خدمت شماره " + invoiceItemCounter;
+
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.textContent = "حذف";
+  removeButton.style.cssText =
+    "background:#fbe9e9;color:#b42318;border:0;" +
+    "border-radius:8px;padding:7px 12px;";
+
+  removeButton.addEventListener("click", () => {
+    card.remove();
+    calculateInvoiceTotal();
+  });
+
+  heading.append(title, removeButton);
+
+  const nameField = createInvoiceInput(
+    "نام خدمت",
+    "text",
+    "مثلاً نصب ماربل‌شیت"
+  );
+
+  nameField.input.className = "invoice-item-name";
+
+  const unitWrapper = document.createElement("div");
+  unitWrapper.style.cssText = "flex:1;min-width:110px;";
+
+  const unitLabel = document.createElement("label");
+  unitLabel.textContent = "واحد محاسبه";
+
+  const unitSelect = document.createElement("select");
+  unitSelect.className = "invoice-item-unit";
+  unitSelect.style.width = "100%";
+
+  [
+    ["meter", "متر"],
+    ["roll", "رول"],
+    ["count", "تعداد"],
+    ["agreed", "توافقی"]
+  ].forEach(([value, text]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = text;
+    unitSelect.appendChild(option);
+  });
+
+  unitWrapper.append(unitLabel, unitSelect);
+
+  const quantityField = createInvoiceInput(
+    "مقدار",
+    "number",
+    "مثلاً ۲۰"
+  );
+
+  quantityField.input.className = "invoice-item-quantity";
+  quantityField.input.value = "1";
+
+  const priceField = createInvoiceInput(
+    "قیمت هر واحد (تومان)",
+    "number",
+    "مثلاً ۵۰۰۰۰۰"
+  );
+
+  priceField.input.className = "invoice-item-price";
+
+  const agreedField = createInvoiceInput(
+    "مبلغ توافقی (تومان)",
+    "number",
+    "مبلغ کل خدمت"
+  );
+
+  agreedField.input.className = "invoice-item-agreed";
+  agreedField.wrapper.hidden = true;
+
+  const total = document.createElement("div");
+  total.style.cssText =
+    "margin-top:12px;padding-top:10px;" +
+    "border-top:1px solid #e8ebf0;font-weight:bold;";
+
+  const totalLabel = document.createElement("span");
+  totalLabel.textContent = "مبلغ خدمت: ";
+
+  const totalValue = document.createElement("strong");
+  totalValue.className = "invoice-item-total";
+  totalValue.textContent = formatAmount(0);
+
+  total.append(totalLabel, totalValue);
+
+  const fields = document.createElement("div");
+  fields.style.cssText =
+    "display:flex;flex-wrap:wrap;gap:10px;";
+
+  fields.append(
+    nameField.wrapper,
+    unitWrapper,
+    quantityField.wrapper,
+    priceField.wrapper,
+    agreedField.wrapper
+  );
+
+  card.append(heading, fields, total);
+  invoiceItems.appendChild(card);
+
+  // تغییر حالت بین واحدها
+  unitSelect.addEventListener("change", () => {
+    const isAgreed = unitSelect.value === "agreed";
+
+    quantityField.wrapper.hidden = isAgreed;
+    priceField.wrapper.hidden = isAgreed;
+    agreedField.wrapper.hidden = !isAgreed;
+
+    calculateInvoiceTotal();
+  });
+
+  [
+    quantityField.input,
+    priceField.input,
+    agreedField.input
+  ].forEach(input => {
+    input.addEventListener("input", calculateInvoiceTotal);
+  });
+
+  calculateInvoiceTotal();
+}
+
+// محاسبه مبلغ هر خدمت و مبلغ کل فاکتور
+function calculateInvoiceTotal() {
+  if (!invoiceItems) return;
+
+  let subtotal = 0;
+
+  const cards = invoiceItems.querySelectorAll(".invoice-item-card");
+
+  cards.forEach(card => {
+    const unit = card.querySelector(".invoice-item-unit").value;
+
+    const quantity = Number(
+      card.querySelector(".invoice-item-quantity").value
+    ) || 0;
+
+    const price = Number(
+      card.querySelector(".invoice-item-price").value
+    ) || 0;
+
+    const agreedAmount = Number(
+      card.querySelector(".invoice-item-agreed").value
+    ) || 0;
+
+    let itemTotal = 0;
+
+    if (unit === "agreed") {
+      itemTotal = agreedAmount;
+    } else {
+      itemTotal = quantity * price;
+    }
+
+    itemTotal = Math.max(0, itemTotal);
+
+    card.querySelector(".invoice-item-total").textContent =
+      formatAmount(itemTotal);
+
+    subtotal += itemTotal;
+  });
+
+  const discount = Math.max(0, Number(invoiceDiscount?.value) || 0);
+  const validDiscount = Math.min(discount, subtotal);
+
+  const finalTotal = subtotal - validDiscount;
+
+  const discountPercent = subtotal > 0
+    ? (validDiscount / subtotal) * 100
+    : 0;
+
+  if (invoiceSubtotal) {
+    invoiceSubtotal.textContent = formatAmount(subtotal);
+  }
+
+  if (invoiceDiscountPercent) {
+    invoiceDiscountPercent.textContent =
+      discountPercent.toLocaleString("fa-IR", {
+        maximumFractionDigits: 2
+      }) + "٪";
+  }
+
+  if (invoiceFinalTotal) {
+    invoiceFinalTotal.textContent = formatAmount(finalTotal);
+  }
+}
+
+// دکمه افزودن خدمت
+on("add-invoice-item", "click", addInvoiceItem);
+
+// محاسبه مجدد هنگام تغییر تخفیف
+on("invoice-discount", "input", calculateInvoiceTotal);
 
 // ==========================================
 // 3. راه‌اندازی برنامه
