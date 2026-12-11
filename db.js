@@ -224,3 +224,55 @@ async function deleteRecord(storeName, id) {
 }
 
 console.log("Decorito Database v2 is ready!");
+
+
+// تهیه نسخه پشتیبان از تمام اطلاعات دیتابیس
+async function exportDatabaseData() {
+  const db = await openDatabase();
+
+  return new Promise((resolve, reject) => {
+    const storeNames = Array.from(db.objectStoreNames);
+    const transaction = db.transaction(storeNames, "readonly");
+
+    const backup = {};
+
+    storeNames.forEach(storeName => {
+      const request = transaction
+        .objectStore(storeName)
+        .getAll();
+
+      request.onsuccess = () => {
+        backup[storeName] = request.result;
+      };
+
+      request.onerror = () => {
+        console.error(
+          "Backup error:",
+          storeName,
+          request.error
+        );
+      };
+    });
+
+    transaction.oncomplete = () => {
+      resolve({
+        app: "Decorito Manager",
+        backupVersion: 1,
+        exportedAt: new Date().toISOString(),
+        databaseVersion: db.version,
+        data: backup
+      });
+    };
+
+    transaction.onerror = () => {
+      reject(transaction.error);
+    };
+
+    transaction.onabort = () => {
+      reject(
+        transaction.error ||
+        new Error("Backup transaction aborted.")
+      );
+    };
+  });
+}
