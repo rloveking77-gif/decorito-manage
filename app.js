@@ -709,14 +709,6 @@ async function loadCustomers() {
   }
 }
 
-    customers = await getAllRecords("customers");
-renderCustomers();
-renderInvoiceCustomerOptions();
-  } catch (error) {
-    console.error("خطا در دریافت مشتریان:", error);
-    showMessage("دریافت اطلاعات مشتریان ناموفق بود.");
-  }
-}
 
 // ایجاد دکمه‌های عملیاتی
 
