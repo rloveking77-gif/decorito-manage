@@ -418,8 +418,7 @@ on("back-to-customers", "click", async () => {
 // 5. مدیریت مشتریان
 // ==========================================
 
-async function loadCustomers() {
-  try {
+
 // نمایش مشتریان در فهرست انتخاب فاکتور
 function renderInvoiceCustomerOptions() {
   if (!invoiceCustomer) return;
@@ -440,6 +439,21 @@ function renderInvoiceCustomerOptions() {
     invoiceCustomer.appendChild(option);
   });
 }
+
+// بارگذاری مشتریان
+async function loadCustomers() {
+  try {
+    customers = await getAllRecords("customers");
+
+    renderCustomers();
+    renderInvoiceCustomerOptions();
+
+  } catch (error) {
+    console.error("خطا در دریافت مشتریان:", error);
+    showMessage("دریافت اطلاعات مشتریان ناموفق بود.");
+  }
+}
+
     customers = await getAllRecords("customers");
 renderCustomers();
 renderInvoiceCustomerOptions();
