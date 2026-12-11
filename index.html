@@ -1,122 +1,294 @@
+<!DOCTYPE html>  <html lang="fa" dir="rtl">  
+<head>  
+  <meta charset="UTF-8">  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+  <meta name="theme-color" content="#172033">  
+  <meta name="description" content="مدیریت مشتریان و فاکتورهای دکوریتو">  
+  <title>دکوریتو | مدیریت کسب‌وکار</title>  
+  <link rel="manifest" href="./manifest.json">  
+  <link rel="stylesheet" href="./style.css">  
+</head>  
+<body>    <header class="app-header">  
+    <div>  
+      <h1>دکوریتو</h1>  
+      <p>مدیریت کسب‌وکار</p>  
+    </div>  
+  </header>    <main id="app">  <!-- صفحه اصلی -->  
+<section id="dashboard-view">  
+  <div class="welcome-card">  
+    <h2>خوش آمدید 👋</h2>  
+    <p>به پنل مدیریت دکوریتو خوش آمدید.</p>  
+  </div>  
 
-"use strict";
+  <div class="menu-grid">  
+    <button class="menu-button" data-page="customers">  
+      <span>👥</span>  
+      مدیریت مشتریان  
+    </button>  
 
-// ==========================================
-// تنظیمات اصلی کش دکوریتو
-// ==========================================
+    <button class="menu-button" data-page="invoices">  
+      <span>🧾</span>  
+      فاکتورها  
+    </button>
 
-const CACHE_NAME = "decorito-v16";
+<button class="menu-button" data-page="expenses">  
+  <span>💰</span>  
+  مدیریت هزینه‌ها  
+</button>  <button class="menu-button" data-page="preinvoices">  
+      <span>📋</span>  
+      پیش‌فاکتورها  
+    </button>  
 
-const FILES_TO_CACHE = [
-  "./",
-  "./index.html",
-  "./style.css",
-  "./app.js",
-  "./db.js",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
-];
+    <button class="menu-button" data-page="settings">  
+      <span>⚙️</span>  
+      تنظیمات  
+    </button>  
+  </div>  
+</section>  
 
-// ==========================================
-// نصب Service Worker
-// ==========================================
+<!-- صفحه مشتریان -->  
+<section id="customers-view" hidden>  
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
-      await cache.addAll(FILES_TO_CACHE);
-      await self.skipWaiting();
-    })()
-  );
-});
+  <div class="page-heading">  
+    <button id="back-to-dashboard" class="back-button">  
+      ← بازگشت  
+    </button>  
+    <h2>مدیریت مشتریان</h2>  
+    <p>ثبت و مدیریت اطلاعات مشتریان دکوریتو</p>  
+  </div>  
 
-// ==========================================
-// فعال‌سازی نسخه جدید
-// ==========================================
+  <div class="customer-form-card">  
+    <h3 id="customer-form-title">ثبت مشتری جدید</h3>  
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    (async () => {
-      const names = await caches.keys();
+    <form id="customer-form">  
 
-      await Promise.all(
-        names
-          .filter(name =>
-            name.startsWith("decorito-") &&
-            name !== CACHE_NAME
-          )
-          .map(name => caches.delete(name))
-      );
+      <input type="hidden" id="customer-id">  
 
-      await self.clients.claim();
-    })()
-  );
-});
+      <label for="customer-name">نام و نام خانوادگی *</label>  
+      <input  
+        type="text"  
+        id="customer-name"  
+        placeholder="مثلاً علی رضایی"  
+        required  
+      >  
 
-// ==========================================
-// مدیریت درخواست فایل‌ها
-// ==========================================
+      <label for="customer-phone">شماره تماس</label>  
+      <input  
+        type="tel"  
+        id="customer-phone"  
+        placeholder="09xxxxxxxxx"  
+      >  
 
-self.addEventListener("fetch", (event) => {
-  const request = event.request;
+      <label for="customer-phone2">شماره تماس دوم</label>  
+      <input  
+        type="tel"  
+        id="customer-phone2"  
+        placeholder="اختیاری"  
+      >  
 
-  if (request.method !== "GET") return;
+      <label for="customer-address">آدرس</label>  
+      <textarea  
+        id="customer-address"  
+        rows="3"  
+        placeholder="آدرس مشتری"  
+      ></textarea>  
 
-  const url = new URL(request.url);
+      <label for="customer-notes">توضیحات و یادداشت‌ها</label>  
+      <textarea  
+        id="customer-notes"  
+        rows="3"  
+        placeholder="توضیحات مربوط به مشتری"  
+      ></textarea>  
 
-  const isAppFile =
-    request.mode === "navigate" ||
-    /\.(html|js|css)$/i.test(url.pathname);
+      <div class="form-actions">  
+        <button type="submit" id="save-customer">  
+          ثبت مشتری  
+        </button>  
 
-  event.respondWith(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
+        <button  
+          type="button"  
+          id="cancel-edit"  
+          hidden  
+        >  
+          انصراف از ویرایش  
+        </button>  
+      </div>  
 
-      // فایل‌های اصلی: ابتدا دریافت نسخه جدید
-      if (isAppFile) {
-        try {
-          const response = await fetch(request, {
-            cache: "no-store"
-          });
+    </form>  
+  </div>  
 
-          if (response.ok) {
-            await cache.put(request, response.clone());
-          }
+  <div class="customer-list-section">  
+    <h3>فهرست مشتریان</h3>  
 
-          return response;
+    <input  
+      type="search"  
+      id="customer-search"  
+      placeholder="جستجو بر اساس نام یا شماره تماس..."  
+    >  
 
-        } catch (error) {
-          const cached = await cache.match(request);
+    <div id="customer-list">  
+      <p>هنوز مشتری‌ای ثبت نشده است.</p>  
+    </div>  
+  </div>  
 
-          if (cached) return cached;
+</section>
 
-          if (request.mode === "navigate") {
-            return await cache.match("./index.html");
-          }
+<!-- صفحه پرونده اختصاصی مشتری -->  <section id="customer-detail-view" hidden>    <div class="page-heading">  
+    <button id="back-to-customers" class="back-button">  
+      ← بازگشت به مشتریان  
+    </button>  <h2>پرونده مشتری</h2>  
+<p>اطلاعات و سوابق مشتری</p>
 
-          throw error;
-        }
-      }
+  </div>    <!-- اطلاعات اصلی -->    <div class="customer-form-card">  
+    <h3 id="detail-customer-name">نام مشتری</h3>  <div class="detail-row">  
+  <span>شماره تماس:</span>  
+  <strong id="detail-customer-phone">-</strong>  
+</div>  
 
-      // تصاویر و سایر فایل‌ها: ابتدا کش
-      const cached = await cache.match(request);
+<div class="detail-row">  
+  <span>شماره تماس دوم:</span>  
+  <strong id="detail-customer-phone2">-</strong>  
+</div>  
 
-      if (cached) return cached;
+<div class="detail-row">  
+  <span>آدرس:</span>  
+  <strong id="detail-customer-address">-</strong>  
+</div>  
 
-      try {
-        const response = await fetch(request);
+<div class="detail-row">  
+  <span>توضیحات:</span>  
+  <strong id="detail-customer-notes">-</strong>  
+</div>  
 
-        if (response.ok) {
-          await cache.put(request, response.clone());
-        }
+<div class="detail-row">  
+  <span>تاریخ ثبت:</span>  
+  <strong id="detail-customer-created">-</strong>  
+</div>
 
-        return response;
+  </div>    <!-- خلاصه حساب مشتری -->    <div class="customer-form-card">  
+    <h3>خلاصه حساب</h3>  <div class="detail-row">  
+  <span>مجموع فاکتورها:</span>  
+  <strong id="detail-total-invoices">۰ تومان</strong>  
+</div>  
 
-      } catch (error) {
-        return Response.error();
-      }
-    })()
-  );
-});
+<div class="detail-row">  
+  <span>مجموع پرداختی:</span>  
+  <strong id="detail-total-payments">۰ تومان</strong>  
+</div>  
+
+<div class="detail-row">  
+  <span>مانده حساب:</span>  
+  <strong id="detail-balance">۰ تومان</strong>  
+</div>
+
+  </div>    <!-- سوابق مشتری -->    <div class="customer-list-section">  
+    <h3>سوابق فاکتورها</h3>  
+    <div id="detail-invoices">  
+      <p>هنوز فاکتوری ثبت نشده است.</p>  
+    </div>  
+  </div>    <div class="customer-list-section">  
+    <h3>سوابق پیش‌فاکتورها</h3>  
+    <div id="detail-preinvoices">  
+      <p>هنوز پیش‌فاکتوری ثبت نشده است.</p>  
+    </div>  
+  </div>    <div class="customer-list-section">  
+    <h3>سوابق پرداخت‌ها</h3>  
+    <div id="detail-payments">  
+      <p>هنوز پرداختی ثبت نشده است.</p>  
+    </div>  
+  </div>  </section>  <!-- صفحه فاکتورها -->  
+<section id="invoices-view" hidden>  
+  <h2>فاکتورها</h2>  
+  <p>این بخش در مراحل بعدی ساخته می‌شود.</p>  
+</section>  
+
+<section id="preinvoices-view" hidden>  
+
+  <h2>پیش‌فاکتورها</h2>  
+  <p>این بخش در مراحل بعدی ساخته می‌شود.</p>  
+</section>
+
+<section id="settings-view" hidden>  
+  <div class="page-heading">  
+    <button class="back-button" data-page="dashboard">  
+      ← بازگشت  
+    </button>  
+    <h2>تنظیمات</h2>  
+    <p>مدیریت و نگهداری اطلاعات دکوریتو</p>  
+  </div>    <div class="customer-form-card">  
+    <h3>پشتیبان‌گیری اطلاعات</h3>  
+    <p>  
+      دریافت یک فایل شامل تمام اطلاعات ذخیره‌شده  
+      در برنامه.  
+    </p>  <button type="button" id="backup-database">  
+  تهیه نسخه پشتیبان  
+</button>
+
+  </div>  
+</section>  <section id="expenses-view" hidden>  
+  <div class="page-heading">  
+    <button class="back-button" data-page="dashboard">  
+      ← بازگشت  
+    </button>  
+    <h2>مدیریت هزینه‌ها</h2>  
+    <p>ثبت و پیگیری مخارج دکوریتو</p>  
+  </div>    <div class="customer-form-card">  
+    <h3>ثبت هزینه جدید</h3>  <form id="expense-form">  
+  <label for="expense-title">عنوان هزینه *</label>  
+  <input  
+    type="text"  
+    id="expense-title"  
+    placeholder="مثلاً خرید چسب کاغذ دیواری"  
+    required  
+  >  
+
+  <label for="expense-scope">نوع هزینه *</label>  
+  <select id="expense-scope" required>  
+    <option value="business">هزینه عمومی</option>  
+    <option value="project">هزینه پروژه‌ای</option>  
+  </select>  
+
+  <label for="expense-category">دسته‌بندی *</label>  
+  <select id="expense-category" required>  
+    <option value="materials">خرید متریال</option>  
+    <option value="transport">حمل‌ونقل</option>  
+    <option value="labor">دستمزد و اجرا</option>  
+    <option value="tools">ابزار و تجهیزات</option>  
+    <option value="rent">اجاره</option>  
+    <option value="advertising">تبلیغات</option>  
+    <option value="utilities">قبوض و اینترنت</option>  
+    <option value="other">سایر هزینه‌ها</option>  
+  </select>  
+
+  <label for="expense-amount">مبلغ (تومان) *</label>  
+  <input  
+    type="number"  
+    id="expense-amount"  
+    min="1"  
+    step="1"  
+    placeholder="مثلاً 2500000"  
+    required  
+  >  
+
+  <label for="expense-date">تاریخ هزینه *</label>  
+  <input type="date" id="expense-date" required>  
+
+  <label for="expense-notes">توضیحات</label>  
+  <textarea  
+    id="expense-notes"  
+    rows="3"  
+    placeholder="توضیحات بیشتر..."  
+  ></textarea>  
+
+  <button type="submit">ثبت هزینه</button>  
+</form>
+
+  </div>    <div class="customer-list-section">  
+    <h3>فهرست هزینه‌ها</h3>  
+    <div id="expense-list">  
+      <p>هنوز هزینه‌ای ثبت نشده است.</p>  
+    </div>  
+  </div>  
+</section>    </main>   
+<script src="./db.js"></script>
+<script src="./app.js"></script>
