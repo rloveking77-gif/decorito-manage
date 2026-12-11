@@ -18,8 +18,9 @@ const FILES_TO_CACHE = [
   "./icon-512.png"
 ];
 
+
 // ==========================================
-// نصب Service Worker
+// نصب نسخه جدید
 // ==========================================
 
 self.addEventListener("install", (event) => {
@@ -27,10 +28,43 @@ self.addEventListener("install", (event) => {
     (async () => {
       const cache = await caches.open(CACHE_NAME);
       await cache.addAll(FILES_TO_CACHE);
-      await self.skipWaiting();
     })()
   );
 });
+
+// ==========================================
+// دریافت درخواست تأیید به‌روزرسانی
+// ==========================================
+
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
+// ==========================================
+// فعال‌سازی نسخه جدید
+// ==========================================
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+
+      await Promise.all(
+        names
+          .filter(name =>
+            name.startsWith("decorito-") &&
+            name !== CACHE_NAME
+          )
+          .map(name => caches.delete(name))
+      );
+
+      await self.clients.claim();
+    })()
+  );
+});
+
 
 // ==========================================
 // فعال‌سازی نسخه جدید
