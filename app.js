@@ -1,6 +1,24 @@
 
 "use strict";
 
+
+const APP_VERSION = "1.0.0";
+
+function showAppVersion() {
+  const versionElement = document.getElementById("app-version");
+  const statusElement = document.getElementById("app-status");
+
+  if (versionElement) {
+    versionElement.textContent = APP_VERSION;
+  }
+
+  if (statusElement) {
+    statusElement.textContent = "به‌روز";
+    statusElement.style.color = "#16803c";
+  }
+}
+
+
 // ==========================================
 // 1. دسترسی به عناصر HTML
 // ==========================================
