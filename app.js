@@ -77,21 +77,23 @@ async function initializeApp() {
 
 
 // منوی اصلی
+
 document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
     const page = button.dataset.page;
+
     showPage(page);
 
     if (page === "customers") {
-  loadCustomers();
-}
+      await loadCustomers();
+    }
 
-if (page === "expenses") {
-  loadExpenses();
-}
+    if (page === "expenses") {
+      await loadExpenses();
     }
   });
 });
+
 
 // بازگشت به صفحه اصلی
 document.getElementById("back-to-dashboard").addEventListener("click", () => {
