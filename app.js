@@ -34,10 +34,34 @@ async function initializeApp() {
 
 // نمایش صفحات
 
-function showPage(page) {
-  dashboardView.hidden = true;
-  customersView.hidden = true;
-  detailView.hidden = true;
+ function showPage(page) {
+  const pageIds = [
+    "dashboard-view",
+    "customers-view",
+    "customer-detail-view",
+    "invoices-view",
+    "preinvoices-view",
+    "settings-view",
+    "expenses-view"
+  ];
+// مخفی کردن تمام صفحات موجود
+  pageIds.forEach(id => {
+    const element = document.getElementById(id);
+
+    if (element) {
+      element.hidden = true;
+    }
+  });
+
+  // نمایش صفحه انتخاب‌شده
+  const target = document.getElementById(page + "-view");
+
+  if (target) {
+    target.hidden = false;
+  } else {
+    console.error("صفحه پیدا نشد:", page + "-view");
+  }
+}
 
   document.getElementById("invoices-view").hidden = true;
   document.getElementById("preinvoices-view").hidden = true;
