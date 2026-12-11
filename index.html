@@ -138,8 +138,93 @@
 
     </section>
 
-    <!-- بخش‌های آینده -->
-    <section id="invoices-view" hidden>
+    
+<!-- صفحه پرونده اختصاصی مشتری -->
+<section id="customer-detail-view" hidden>
+
+  <div class="page-heading">
+    <button id="back-to-customers" class="back-button">
+      ← بازگشت به مشتریان
+    </button>
+
+    <h2>پرونده مشتری</h2>
+    <p>اطلاعات و سوابق مشتری</p>
+  </div>
+
+  <!-- اطلاعات اصلی -->
+  <div class="customer-form-card">
+    <h3 id="detail-customer-name">نام مشتری</h3>
+
+    <div class="detail-row">
+      <span>شماره تماس:</span>
+      <strong id="detail-customer-phone">-</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>شماره تماس دوم:</span>
+      <strong id="detail-customer-phone2">-</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>آدرس:</span>
+      <strong id="detail-customer-address">-</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>توضیحات:</span>
+      <strong id="detail-customer-notes">-</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>تاریخ ثبت:</span>
+      <strong id="detail-customer-created">-</strong>
+    </div>
+  </div>
+
+  <!-- خلاصه حساب مشتری -->
+  <div class="customer-form-card">
+    <h3>خلاصه حساب</h3>
+
+    <div class="detail-row">
+      <span>مجموع فاکتورها:</span>
+      <strong id="detail-total-invoices">۰ تومان</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>مجموع پرداختی:</span>
+      <strong id="detail-total-payments">۰ تومان</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>مانده حساب:</span>
+      <strong id="detail-balance">۰ تومان</strong>
+    </div>
+  </div>
+
+  <!-- سوابق مشتری -->
+  <div class="customer-list-section">
+    <h3>سوابق فاکتورها</h3>
+    <div id="detail-invoices">
+      <p>هنوز فاکتوری ثبت نشده است.</p>
+    </div>
+  </div>
+
+  <div class="customer-list-section">
+    <h3>سوابق پیش‌فاکتورها</h3>
+    <div id="detail-preinvoices">
+      <p>هنوز پیش‌فاکتوری ثبت نشده است.</p>
+    </div>
+  </div>
+
+  <div class="customer-list-section">
+    <h3>سوابق پرداخت‌ها</h3>
+    <div id="detail-payments">
+      <p>هنوز پرداختی ثبت نشده است.</p>
+    </div>
+  </div>
+
+</section>
+
       <h2>فاکتورها</h2>
       <p>این بخش در مراحل بعدی ساخته می‌شود.</p>
     </section>
