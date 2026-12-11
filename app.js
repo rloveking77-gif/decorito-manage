@@ -1,6 +1,7 @@
 
 const dashboardView = document.getElementById("dashboard-view");
 const customersView = document.getElementById("customers-view");
+const detailView = document.getElementById("customer-detail-view");
 
 const customerForm = document.getElementById("customer-form");
 const customerList = document.getElementById("customer-list");
@@ -31,10 +32,11 @@ async function initializeApp() {
   }
 }
 
-// تغییر صفحه
+// نمایش صفحات
 function showPage(page) {
   dashboardView.hidden = true;
   customersView.hidden = true;
+  detailView.hidden = true;
 
   document.getElementById("invoices-view").hidden = true;
   document.getElementById("preinvoices-view").hidden = true;
@@ -59,12 +61,18 @@ document.querySelectorAll("[data-page]").forEach(button => {
   });
 });
 
-// بازگشت
+// بازگشت به صفحه اصلی
 document.getElementById("back-to-dashboard").addEventListener("click", () => {
   showPage("dashboard");
 });
 
-// دریافت اطلاعات مشتریان
+// بازگشت از پرونده به فهرست مشتریان
+document.getElementById("back-to-customers").addEventListener("click", () => {
+  showPage("customers");
+  loadCustomers();
+});
+
+// دریافت مشتریان
 async function loadCustomers() {
   try {
     customers = await getAllRecords("customers");
@@ -75,7 +83,21 @@ async function loadCustomers() {
   }
 }
 
-// نمایش فهرست
+// ساخت دکمه
+function createActionButton(label, background, color, callback) {
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.textContent = label;
+  button.style.cssText =
+    `flex:1;padding:10px;border:0;border-radius:8px;background:${background};color:${color};font-size:13px;`;
+
+  button.addEventListener("click", callback);
+
+  return button;
+}
+
+// نمایش فهرست مشتریان
 function renderCustomers() {
   const searchText = customerSearch.value.trim().toLowerCase();
 
@@ -93,6 +115,7 @@ function renderCustomers() {
 
   if (filteredCustomers.length === 0) {
     const message = document.createElement("p");
+
     message.textContent = searchText
       ? "مشتری‌ای با این مشخصات پیدا نشد."
       : "هنوز مشتری‌ای ثبت نشده است.";
@@ -135,27 +158,30 @@ function renderCustomers() {
 
     const buttons = document.createElement("div");
     buttons.style.cssText =
-      "display:flex;gap:8px;margin-top:14px;";
+      "display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;";
 
-    const editButton = document.createElement("button");
-    editButton.textContent = "ویرایش";
-    editButton.style.cssText =
-      "flex:1;padding:10px;border:0;border-radius:8px;background:#172033;color:white;font-size:13px;";
+    const detailButton = createActionButton(
+      "مشاهده پرونده",
+      "#eee8dc",
+      "#806333",
+      () => openCustomerDetail(customer.id)
+    );
 
-    editButton.addEventListener("click", () => {
-      editCustomer(customer.id);
-    });
+    const editButton = createActionButton(
+      "ویرایش",
+      "#172033",
+      "white",
+      () => editCustomer(customer.id)
+    );
 
-    const deleteButton = document.createElement("button");
-    deleteButton.textContent = "حذف";
-    deleteButton.style.cssText =
-      "flex:1;padding:10px;border:0;border-radius:8px;background:#fbe9e9;color:#b42318;font-size:13px;";
+    const deleteButton = createActionButton(
+      "حذف",
+      "#fbe9e9",
+      "#b42318",
+      () => removeCustomer(customer.id, customer.name)
+    );
 
-    deleteButton.addEventListener("click", () => {
-      removeCustomer(customer.id, customer.name);
-    });
-
-    buttons.append(editButton, deleteButton);
+    buttons.append(detailButton, editButton, deleteButton);
     card.append(name, phone, phone2, address, buttons);
 
     customerList.appendChild(card);
@@ -204,7 +230,7 @@ customerForm.addEventListener("submit", async event => {
   }
 });
 
-// ورود به حالت ویرایش
+// ویرایش مشتری
 function editCustomer(id) {
   const customer = customers.find(item => item.id === id);
 
@@ -269,6 +295,66 @@ function resetCustomerForm() {
 // انصراف از ویرایش
 cancelEditButton.addEventListener("click", resetCustomerForm);
 
+// نمایش اطلاعات پرونده مشتری
+async function openCustomerDetail(id) {
+  try {
+    const customer = await getRecord("customers", id);
+
+    if (!customer) {
+      alert("اطلاعات این مشتری پیدا نشد.");
+      return;
+    }
+
+    document.getElementById("detail-customer-name").textContent =
+      customer.name || "-";
+
+    document.getElementById("detail-customer-phone").textContent =
+      customer.phone || "-";
+
+    document.getElementById("detail-customer-phone2").textContent =
+      customer.phone2 || "-";
+
+    document.getElementById("detail-customer-address").textContent =
+      customer.address || "-";
+
+    document.getElementById("detail-customer-notes").textContent =
+      customer.notes || "-";
+
+    let createdDate = "-";
+
+    if (customer.createdAt) {
+      const date = new Date(customer.createdAt);
+
+      if (!Number.isNaN(date.getTime())) {
+        createdDate = new Intl.DateTimeFormat("fa-IR", {
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        }).format(date);
+      }
+    }
+
+    document.getElementById("detail-customer-created").textContent =
+      createdDate;
+
+    // بخش مالی تا زمان ساخت سیستم فاکتور موقت است
+    document.getElementById("detail-total-invoices").textContent =
+      "۰ تومان";
+
+    document.getElementById("detail-total-payments").textContent =
+      "۰ تومان";
+
+    document.getElementById("detail-balance").textContent =
+      "۰ تومان";
+
+    showPage("customer-detail");
+
+  } catch (error) {
+    console.error(error);
+    alert("باز کردن پرونده مشتری با مشکل مواجه شد.");
+  }
+}
+
 // جستجو
 customerSearch.addEventListener("input", renderCustomers);
 
@@ -286,4 +372,3 @@ if ("serviceWorker" in navigator) {
     }
   });
 }
-
