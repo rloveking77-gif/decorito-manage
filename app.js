@@ -59,7 +59,12 @@ document.querySelectorAll("[data-page]").forEach(button => {
     showPage(page);
 
     if (page === "customers") {
-      loadCustomers();
+  loadCustomers();
+}
+
+if (page === "expenses") {
+  loadExpenses();
+}
     }
   });
 });
