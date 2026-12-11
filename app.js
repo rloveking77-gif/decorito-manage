@@ -1,5 +1,4 @@
 
-// عناصر اصلی صفحات
 const dashboardView = document.getElementById("dashboard-view");
 const customersView = document.getElementById("customers-view");
 
@@ -20,19 +19,19 @@ const formTitle = document.getElementById("customer-form-title");
 
 let customers = [];
 
-// راه‌اندازی دیتابیس و برنامه
+// راه‌اندازی برنامه
 async function initializeApp() {
   try {
     await openDatabase();
-    console.log("Database is ready");
     await loadCustomers();
+    console.log("Database is ready");
   } catch (error) {
-    console.error("Database error:", error);
-    alert("خطا در راه‌اندازی پایگاه داده. برنامه را دوباره باز کنید.");
+    console.error(error);
+    alert("خطا در راه‌اندازی پایگاه داده.");
   }
 }
 
-// نمایش صفحات
+// تغییر صفحه
 function showPage(page) {
   dashboardView.hidden = true;
   customersView.hidden = true;
@@ -41,15 +40,14 @@ function showPage(page) {
   document.getElementById("preinvoices-view").hidden = true;
   document.getElementById("settings-view").hidden = true;
 
-  if (page === "dashboard") {
-    dashboardView.hidden = false;
-  } else {
-    const target = document.getElementById(page + "-view");
-    if (target) target.hidden = false;
+  const target = document.getElementById(page + "-view");
+
+  if (target) {
+    target.hidden = false;
   }
 }
 
-// دکمه‌های منوی اصلی
+// منوی اصلی
 document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", () => {
     const page = button.dataset.page;
@@ -61,23 +59,23 @@ document.querySelectorAll("[data-page]").forEach(button => {
   });
 });
 
-// بازگشت به صفحه اصلی
+// بازگشت
 document.getElementById("back-to-dashboard").addEventListener("click", () => {
   showPage("dashboard");
 });
 
-// دریافت مشتریان از دیتابیس
+// دریافت اطلاعات مشتریان
 async function loadCustomers() {
   try {
     customers = await getAllRecords("customers");
     renderCustomers();
   } catch (error) {
-    console.error("Load customers error:", error);
-    alert("دریافت فهرست مشتریان با مشکل مواجه شد.");
+    console.error(error);
+    alert("دریافت اطلاعات مشتریان ناموفق بود.");
   }
 }
 
-// نمایش فهرست مشتریان
+// نمایش فهرست
 function renderCustomers() {
   const searchText = customerSearch.value.trim().toLowerCase();
 
@@ -86,11 +84,9 @@ function renderCustomers() {
     const phone = customer.phone || "";
     const phone2 = customer.phone2 || "";
 
-    return (
-      name.includes(searchText) ||
+    return name.includes(searchText) ||
       phone.includes(searchText) ||
-      phone2.includes(searchText)
-    );
+      phone2.includes(searchText);
   });
 
   customerList.replaceChildren();
@@ -107,8 +103,9 @@ function renderCustomers() {
 
   filteredCustomers.forEach(customer => {
     const card = document.createElement("div");
+
     card.style.cssText =
-      "background:#fafbfc;border:1px solid #e8ebf0;border-radius:12px;padding:15px;";
+      "background:#fafbfc;border:1px solid #e8ebf0;border-radius:12px;padding:15px;margin-bottom:10px;";
 
     const name = document.createElement("h4");
     name.textContent = customer.name;
@@ -118,18 +115,54 @@ function renderCustomers() {
     phone.textContent = customer.phone
       ? "تماس: " + customer.phone
       : "شماره تماس ثبت نشده";
-    phone.style.cssText = "font-size:13px;color:#687386;margin:5px 0;";
+
+    phone.style.cssText =
+      "font-size:13px;color:#687386;margin:5px 0;";
+
+    const phone2 = document.createElement("p");
+    phone2.textContent = customer.phone2
+      ? "تماس دوم: " + customer.phone2
+      : "";
+
+    phone2.style.cssText =
+      "font-size:13px;color:#687386;margin:5px 0;";
 
     const address = document.createElement("p");
     address.textContent = customer.address || "آدرس ثبت نشده";
-    address.style.cssText = "font-size:12px;color:#8992a1;margin:5px 0;";
 
-    card.append(name, phone, address);
+    address.style.cssText =
+      "font-size:12px;color:#8992a1;margin:5px 0;";
+
+    const buttons = document.createElement("div");
+    buttons.style.cssText =
+      "display:flex;gap:8px;margin-top:14px;";
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "ویرایش";
+    editButton.style.cssText =
+      "flex:1;padding:10px;border:0;border-radius:8px;background:#172033;color:white;font-size:13px;";
+
+    editButton.addEventListener("click", () => {
+      editCustomer(customer.id);
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "حذف";
+    deleteButton.style.cssText =
+      "flex:1;padding:10px;border:0;border-radius:8px;background:#fbe9e9;color:#b42318;font-size:13px;";
+
+    deleteButton.addEventListener("click", () => {
+      removeCustomer(customer.id, customer.name);
+    });
+
+    buttons.append(editButton, deleteButton);
+    card.append(name, phone, phone2, address, buttons);
+
     customerList.appendChild(card);
   });
 }
 
-// ثبت مشتری جدید
+// ثبت مشتری
 customerForm.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -141,7 +174,7 @@ customerForm.addEventListener("submit", async event => {
   }
 
   const customerData = {
-    name: name,
+    name,
     phone: customerPhone.value.trim(),
     phone2: customerPhone2.value.trim(),
     address: customerAddress.value.trim(),
@@ -155,29 +188,79 @@ customerForm.addEventListener("submit", async event => {
     if (id) {
       customerData.id = Number(id);
       await updateRecord("customers", customerData);
+      alert("اطلاعات مشتری با موفقیت ویرایش شد.");
     } else {
       customerData.createdAt = new Date().toISOString();
       await addRecord("customers", customerData);
+      alert("مشتری با موفقیت ثبت شد.");
     }
 
     resetCustomerForm();
     await loadCustomers();
 
-    alert(id ? "اطلاعات مشتری ویرایش شد." : "مشتری با موفقیت ثبت شد.");
-
   } catch (error) {
-    console.error("Save customer error:", error);
+    console.error(error);
     alert("ذخیره اطلاعات با مشکل مواجه شد.");
   }
 });
 
-// جستجوی مشتری
-customerSearch.addEventListener("input", renderCustomers);
+// ورود به حالت ویرایش
+function editCustomer(id) {
+  const customer = customers.find(item => item.id === id);
 
-// پاک کردن فرم
+  if (!customer) {
+    alert("اطلاعات مشتری پیدا نشد.");
+    return;
+  }
+
+  customerId.value = customer.id;
+  customerName.value = customer.name || "";
+  customerPhone.value = customer.phone || "";
+  customerPhone2.value = customer.phone2 || "";
+  customerAddress.value = customer.address || "";
+  customerNotes.value = customer.notes || "";
+
+  formTitle.textContent = "ویرایش اطلاعات مشتری";
+  saveButton.textContent = "ذخیره تغییرات";
+  cancelEditButton.hidden = false;
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+// حذف مشتری
+async function removeCustomer(id, name) {
+  const confirmed = confirm(
+    "آیا مطمئن هستید که می‌خواهید مشتری «" +
+    name +
+    "» را حذف کنید؟"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await deleteRecord("customers", id);
+
+    if (Number(customerId.value) === id) {
+      resetCustomerForm();
+    }
+
+    await loadCustomers();
+    alert("مشتری حذف شد.");
+
+  } catch (error) {
+    console.error(error);
+    alert("حذف مشتری با مشکل مواجه شد.");
+  }
+}
+
+// بازنشانی فرم
 function resetCustomerForm() {
   customerForm.reset();
   customerId.value = "";
+
   formTitle.textContent = "ثبت مشتری جدید";
   saveButton.textContent = "ثبت مشتری";
   cancelEditButton.hidden = true;
@@ -185,6 +268,9 @@ function resetCustomerForm() {
 
 // انصراف از ویرایش
 cancelEditButton.addEventListener("click", resetCustomerForm);
+
+// جستجو
+customerSearch.addEventListener("input", renderCustomers);
 
 // شروع برنامه
 initializeApp();
@@ -196,7 +282,7 @@ if ("serviceWorker" in navigator) {
       await navigator.serviceWorker.register("./sw.js");
       console.log("Service Worker registered");
     } catch (error) {
-      console.error("Service Worker registration failed:", error);
+      console.error(error);
     }
   });
 }
