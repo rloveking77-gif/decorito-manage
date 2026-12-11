@@ -7,30 +7,157 @@
   <meta name="theme-color" content="#172033">
   <meta name="description" content="مدیریت مشتریان و فاکتورهای دکوریتو">
   <title>دکوریتو | مدیریت کسب‌وکار</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main id="app">
-    <header>
-      <h1>دکوریتو</h1>
-      <p>مدیریت مشتریان و فاکتورها</p>
-    </header>
 
-    <section class="welcome">
-      <h2>به دکوریتو خوش آمدید</h2>
-      <p>مدیریت کسب‌وکارت، ساده‌تر از همیشه.</p>
+  <header class="app-header">
+    <div>
+      <h1>دکوریتو</h1>
+      <p>مدیریت کسب‌وکار</p>
+    </div>
+  </header>
+
+  <main id="app">
+
+    <!-- صفحه اصلی -->
+    <section id="dashboard-view">
+      <div class="welcome-card">
+        <h2>خوش آمدید 👋</h2>
+        <p>به پنل مدیریت دکوریتو خوش آمدید.</p>
+      </div>
+
+      <div class="menu-grid">
+        <button class="menu-button" data-page="customers">
+          <span>👥</span>
+          مدیریت مشتریان
+        </button>
+
+        <button class="menu-button" data-page="invoices">
+          <span>🧾</span>
+          فاکتورها
+        </button>
+
+        <button class="menu-button" data-page="preinvoices">
+          <span>📋</span>
+          پیش‌فاکتورها
+        </button>
+
+        <button class="menu-button" data-page="settings">
+          <span>⚙️</span>
+          تنظیمات
+        </button>
+      </div>
     </section>
 
-    <nav class="menu">
-      <button>مدیریت مشتریان</button>
-      <button>فاکتورها</button>
-      <button>پیش‌فاکتورها</button>
-      <button>تنظیمات</button>
-    </nav>
+    <!-- صفحه مشتریان -->
+    <section id="customers-view" hidden>
+
+      <div class="page-heading">
+        <button id="back-to-dashboard" class="back-button">
+          ← بازگشت
+        </button>
+        <h2>مدیریت مشتریان</h2>
+        <p>ثبت و مدیریت اطلاعات مشتریان دکوریتو</p>
+      </div>
+
+      <div class="customer-form-card">
+        <h3 id="customer-form-title">ثبت مشتری جدید</h3>
+
+        <form id="customer-form">
+
+          <input type="hidden" id="customer-id">
+
+          <label for="customer-name">نام و نام خانوادگی *</label>
+          <input
+            type="text"
+            id="customer-name"
+            placeholder="مثلاً علی رضایی"
+            required
+          >
+
+          <label for="customer-phone">شماره تماس</label>
+          <input
+            type="tel"
+            id="customer-phone"
+            placeholder="09xxxxxxxxx"
+          >
+
+          <label for="customer-phone2">شماره تماس دوم</label>
+          <input
+            type="tel"
+            id="customer-phone2"
+            placeholder="اختیاری"
+          >
+
+          <label for="customer-address">آدرس</label>
+          <textarea
+            id="customer-address"
+            rows="3"
+            placeholder="آدرس مشتری"
+          ></textarea>
+
+          <label for="customer-notes">توضیحات و یادداشت‌ها</label>
+          <textarea
+            id="customer-notes"
+            rows="3"
+            placeholder="توضیحات مربوط به مشتری"
+          ></textarea>
+
+          <div class="form-actions">
+            <button type="submit" id="save-customer">
+              ثبت مشتری
+            </button>
+
+            <button
+              type="button"
+              id="cancel-edit"
+              hidden
+            >
+              انصراف از ویرایش
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <div class="customer-list-section">
+        <h3>فهرست مشتریان</h3>
+
+        <input
+          type="search"
+          id="customer-search"
+          placeholder="جستجو بر اساس نام یا شماره تماس..."
+        >
+
+        <div id="customer-list">
+          <p>هنوز مشتری‌ای ثبت نشده است.</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- بخش‌های آینده -->
+    <section id="invoices-view" hidden>
+      <h2>فاکتورها</h2>
+      <p>این بخش در مراحل بعدی ساخته می‌شود.</p>
+    </section>
+
+    <section id="preinvoices-view" hidden>
+      <h2>پیش‌فاکتورها</h2>
+      <p>این بخش در مراحل بعدی ساخته می‌شود.</p>
+    </section>
+
+    <section id="settings-view" hidden>
+      <h2>تنظیمات</h2>
+      <p>این بخش در مراحل بعدی ساخته می‌شود.</p>
+    </section>
+
   </main>
 
-<script src="db.js"></script>
-<script src="app.js"></script>
+  <script src="./db.js"></script>
+  <script src="./app.js"></script>
+
 </body>
 </html>
