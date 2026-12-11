@@ -1,11 +1,12 @@
 
-const CACHE_NAME = "decorito-v2";
+const CACHE_NAME = "decorito-v3";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
+  "./db.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
