@@ -276,3 +276,42 @@ textarea::placeholder {
 #customer-detail-view {
   padding-bottom: 35px;
 }
+
+
+/* اعلان به‌روزرسانی */
+
+#update-notice {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  background: #172033;
+  color: white;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+}
+
+#update-notice[hidden] {
+  display: none;
+}
+
+#update-notice p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #d0d5df;
+}
+
+#update-app {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #d8b979;
+  color: #172033;
+  font-weight: bold;
+  cursor: pointer;
+}
