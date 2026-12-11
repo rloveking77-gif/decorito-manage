@@ -634,7 +634,7 @@ function showPage(page) {
 
 // منوی اصلی و دکمه‌های بازگشت
 
-
+alert("تعداد دکمه‌های منو: " + document.querySelectorAll("[data-page]").length);
 document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", async () => {
     const page = button.dataset.page;
