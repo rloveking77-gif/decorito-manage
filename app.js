@@ -1098,5 +1098,13 @@ if ("serviceWorker" in navigator) {
 // ==========================================
 // 10. شروع برنامه
 // ==========================================
+window.addEventListener("error", function(event) {
+  alert(
+    "خطای برنامه:\n" +
+    event.message +
+    "\nخط: " +
+    event.lineno
+  );
+});
 showAppVersion();
 initializeApp();
