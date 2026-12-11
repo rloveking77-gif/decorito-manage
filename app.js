@@ -690,22 +690,112 @@ async function removeExpense(id, title) {
   }
 }
 
+
 // ==========================================
-// 9. ثبت Service Worker
+// 9. سیستم به‌روزرسانی خودکار دکوریتو
 // ==========================================
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", async () => {
-    try {
-      await navigator.serviceWorker.register("./sw.js");
+let appRegistration = null;
+let shouldReloadAfterUpdate = false;
 
-      console.log("Service Worker registered");
+const updateNotice = $("update-notice");
+const updateButton = $("update-app");
 
-    } catch (error) {
-      console.error("خطا در ثبت Service Worker:", error);
-    }
+// نمایش اعلان نسخه جدید
+
+function showUpdateNotice() {
+  if (updateNotice) {
+    updateNotice.hidden = false;
+  }
+}
+
+// بررسی آماده بودن نسخه جدید
+
+function checkWaitingWorker() {
+  if (appRegistration && appRegistration.waiting) {
+    showUpdateNotice();
+  }
+}
+
+// بررسی تغییرات Service Worker
+
+function watchServiceWorker(registration) {
+  registration.addEventListener("updatefound", () => {
+    const newWorker = registration.installing;
+
+    if (!newWorker) return;
+
+    newWorker.addEventListener("statechange", () => {
+      if (
+        newWorker.state === "installed" &&
+        navigator.serviceWorker.controller
+      ) {
+        showUpdateNotice();
+      }
+    });
   });
 }
+
+// ثبت و بررسی نسخه جدید
+
+async function registerAppWorker() {
+  if (!("serviceWorker" in navigator)) return;
+
+  try {
+    appRegistration =
+      await navigator.serviceWorker.register("./sw.js");
+
+    console.log("Service Worker registered");
+
+    watchServiceWorker(appRegistration);
+
+    checkWaitingWorker();
+
+    // بررسی وجود نسخه جدید
+    await appRegistration.update();
+
+    checkWaitingWorker();
+
+  } catch (error) {
+    console.error(
+      "خطا در بررسی به‌روزرسانی:",
+      error
+    );
+  }
+}
+
+// دکمه دریافت نسخه جدید
+
+on("update-app", "click", () => {
+  if (!appRegistration || !appRegistration.waiting) {
+    return;
+  }
+
+  updateButton.disabled = true;
+  updateButton.textContent = "در حال به‌روزرسانی...";
+
+  shouldReloadAfterUpdate = true;
+
+  appRegistration.waiting.postMessage("SKIP_WAITING");
+});
+
+// بارگذاری مجدد بعد از فعال شدن نسخه جدید
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener(
+    "controllerchange",
+    () => {
+      if (shouldReloadAfterUpdate) {
+        window.location.reload();
+      }
+    }
+  );
+
+  window.addEventListener("load", () => {
+    registerAppWorker();
+  });
+}
+
 
 // ==========================================
 // 10. شروع برنامه
