@@ -267,6 +267,79 @@
 </section>
 
 
+<section id="expenses-view" hidden>
+  <div class="page-heading">
+    <button class="back-button" data-page="dashboard">
+      ← بازگشت
+    </button>
+    <h2>مدیریت هزینه‌ها</h2>
+    <p>ثبت و پیگیری مخارج دکوریتو</p>
+  </div>
+
+  <div class="customer-form-card">
+    <h3>ثبت هزینه جدید</h3>
+
+    <form id="expense-form">
+      <label for="expense-title">عنوان هزینه *</label>
+      <input
+        type="text"
+        id="expense-title"
+        placeholder="مثلاً خرید چسب کاغذ دیواری"
+        required
+      >
+
+      <label for="expense-scope">نوع هزینه *</label>
+      <select id="expense-scope" required>
+        <option value="business">هزینه عمومی</option>
+        <option value="project">هزینه پروژه‌ای</option>
+      </select>
+
+      <label for="expense-category">دسته‌بندی *</label>
+      <select id="expense-category" required>
+        <option value="materials">خرید متریال</option>
+        <option value="transport">حمل‌ونقل</option>
+        <option value="labor">دستمزد و اجرا</option>
+        <option value="tools">ابزار و تجهیزات</option>
+        <option value="rent">اجاره</option>
+        <option value="advertising">تبلیغات</option>
+        <option value="utilities">قبوض و اینترنت</option>
+        <option value="other">سایر هزینه‌ها</option>
+      </select>
+
+      <label for="expense-amount">مبلغ (تومان) *</label>
+      <input
+        type="number"
+        id="expense-amount"
+        min="1"
+        step="1"
+        placeholder="مثلاً 2500000"
+        required
+      >
+
+      <label for="expense-date">تاریخ هزینه *</label>
+      <input type="date" id="expense-date" required>
+
+      <label for="expense-notes">توضیحات</label>
+      <textarea
+        id="expense-notes"
+        rows="3"
+        placeholder="توضیحات بیشتر..."
+      ></textarea>
+
+      <button type="submit">ثبت هزینه</button>
+    </form>
+  </div>
+
+  <div class="customer-list-section">
+    <h3>فهرست هزینه‌ها</h3>
+    <div id="expense-list">
+      <p>هنوز هزینه‌ای ثبت نشده است.</p>
+    </div>
+  </div>
+</section>
+
+
+
   </main>
 
   <script src="./db.js?v=4"></script>
