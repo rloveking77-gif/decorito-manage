@@ -196,11 +196,98 @@
     <div id="detail-payments">  
       <p>هنوز پرداختی ثبت نشده است.</p>  
     </div>  
-  </div>  </section>  <!-- صفحه فاکتورها -->  
-<section id="invoices-view" hidden>  
-  <h2>فاکتورها</h2>  
-  <p>این بخش در مراحل بعدی ساخته می‌شود.</p>  
-</section>  
+  
+<!-- صفحه فاکتورها -->
+<section id="invoices-view" hidden>
+
+  <div class="page-heading">
+    <button class="back-button" data-page="dashboard">
+      ← بازگشت
+    </button>
+    <h2>مدیریت فاکتورها</h2>
+    <p>ثبت و مدیریت فاکتورهای دکوریتو</p>
+  </div>
+
+  <div class="customer-form-card">
+    <h3>ثبت فاکتور جدید</h3>
+
+    <form id="invoice-form">
+
+      <label for="invoice-customer">انتخاب مشتری *</label>
+      <select id="invoice-customer" required>
+        <option value="">ابتدا مشتری را انتخاب کنید</option>
+      </select>
+
+      <label for="invoice-date">تاریخ فاکتور *</label>
+      <input type="date" id="invoice-date" required>
+
+      <label for="invoice-description">توضیحات فاکتور</label>
+      <textarea
+        id="invoice-description"
+        rows="2"
+        placeholder="توضیحات کلی مربوط به پروژه..."
+      ></textarea>
+
+      <div class="invoice-items-heading">
+        <h3>خدمات و اقلام فاکتور</h3>
+        <p>خدمات موردنظر را به فاکتور اضافه کنید.</p>
+      </div>
+
+      <div id="invoice-items">
+        <p>هنوز خدمتی اضافه نشده است.</p>
+      </div>
+
+      <button type="button" id="add-invoice-item">
+        + افزودن خدمت
+      </button>
+
+      <div class="invoice-summary">
+
+        <div class="detail-row">
+          <span>جمع کل:</span>
+          <strong id="invoice-subtotal">۰ تومان</strong>
+        </div>
+
+        <label for="invoice-discount">
+          مبلغ تخفیف (تومان)
+        </label>
+        <input
+          type="number"
+          id="invoice-discount"
+          min="0"
+          step="1"
+          value="0"
+          placeholder="مثلاً 5000000"
+        >
+
+        <div class="detail-row">
+          <span>درصد تخفیف:</span>
+          <strong id="invoice-discount-percent">۰٪</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>مبلغ نهایی:</span>
+          <strong id="invoice-final-total">۰ تومان</strong>
+        </div>
+
+      </div>
+
+      <button type="submit" id="save-invoice">
+        ثبت فاکتور
+      </button>
+
+    </form>
+  </div>
+
+  <div class="customer-list-section">
+    <h3>فهرست فاکتورها</h3>
+    <div id="invoice-list">
+      <p>هنوز فاکتوری ثبت نشده است.</p>
+    </div>
+  </div>
+
+</section>
+
 
 <section id="preinvoices-view" hidden>  
 
