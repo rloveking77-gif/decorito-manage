@@ -93,6 +93,34 @@ function openDatabase() {
       ensureIndex(services, "name", "name");
       ensureIndex(services, "category", "category");
 
+// فروشگاه هزینه‌ها
+if (!db.objectStoreNames.contains("expenses")) {
+  const expenses = db.createObjectStore("expenses", {
+    keyPath: "id",
+    autoIncrement: true
+  });
+
+  expenses.createIndex("date", "date", {
+    unique: false
+  });
+
+  expenses.createIndex("category", "category", {
+    unique: false
+  });
+
+  expenses.createIndex("scope", "scope", {
+    unique: false
+  });
+
+  expenses.createIndex("customerId", "customerId", {
+    unique: false
+  });
+
+  expenses.createIndex("invoiceId", "invoiceId", {
+    unique: false
+  });
+}
+
       // تنظیمات برنامه
       if (!db.objectStoreNames.contains("settings")) {
         db.createObjectStore("settings", {
