@@ -119,6 +119,9 @@ function createInvoiceInput(labelText, type, placeholder) {
 // افزودن یک خدمت به فاکتور
 function addInvoiceItem() {
   if (!invoiceItems) return;
+if (!invoiceItems.querySelector(".invoice-item-card")) {
+  invoiceItems.replaceChildren();
+}
 
   invoiceItemCounter++;
 
@@ -417,8 +420,29 @@ on("back-to-customers", "click", async () => {
 
 async function loadCustomers() {
   try {
+// نمایش مشتریان در فهرست انتخاب فاکتور
+function renderInvoiceCustomerOptions() {
+  if (!invoiceCustomer) return;
+
+  invoiceCustomer.replaceChildren();
+
+  const defaultOption = document.createElement("option");
+  defaultOption.value = "";
+  defaultOption.textContent = "انتخاب مشتری";
+  invoiceCustomer.appendChild(defaultOption);
+
+  customers.forEach(customer => {
+    const option = document.createElement("option");
+
+    option.value = customer.id;
+    option.textContent = customer.name;
+
+    invoiceCustomer.appendChild(option);
+  });
+}
     customers = await getAllRecords("customers");
-    renderCustomers();
+renderCustomers();
+renderInvoiceCustomerOptions();
   } catch (error) {
     console.error("خطا در دریافت مشتریان:", error);
     showMessage("دریافت اطلاعات مشتریان ناموفق بود.");
