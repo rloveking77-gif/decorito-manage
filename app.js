@@ -419,3 +419,177 @@ backupButton.addEventListener("click", async () => {
     backupButton.textContent = "تهیه نسخه پشتیبان";
   }
 });
+
+
+// =====================================
+// مدیریت هزینه‌های دکوریتو
+// =====================================
+
+const expenseForm = document.getElementById("expense-form");
+const expenseList = document.getElementById("expense-list");
+
+const expenseTitle = document.getElementById("expense-title");
+const expenseScope = document.getElementById("expense-scope");
+const expenseCategory = document.getElementById("expense-category");
+const expenseAmount = document.getElementById("expense-amount");
+const expenseDate = document.getElementById("expense-date");
+const expenseNotes = document.getElementById("expense-notes");
+
+// نام دسته‌بندی‌ها
+const expenseCategoryNames = {
+  materials: "خرید متریال",
+  transport: "حمل‌ونقل",
+  labor: "دستمزد و اجرا",
+  tools: "ابزار و تجهیزات",
+  rent: "اجاره",
+  advertising: "تبلیغات",
+  utilities: "قبوض و اینترنت",
+  other: "سایر هزینه‌ها"
+};
+
+// فرمت مبلغ
+function formatExpenseAmount(amount) {
+  return Number(amount).toLocaleString("fa-IR") + " تومان";
+}
+
+// نمایش فهرست هزینه‌ها
+async function loadExpenses() {
+  try {
+    const expenses = await getAllRecords("expenses");
+
+    expenseList.replaceChildren();
+
+    if (expenses.length === 0) {
+      const message = document.createElement("p");
+      message.textContent = "هنوز هزینه‌ای ثبت نشده است.";
+      expenseList.appendChild(message);
+      return;
+    }
+
+    expenses.sort((a, b) => {
+      return new Date(b.date) - new Date(a.date);
+    });
+
+    expenses.forEach(expense => {
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "background:#fafbfc;border:1px solid #e8ebf0;border-radius:12px;padding:15px;margin-bottom:10px;";
+
+      const title = document.createElement("h4");
+      title.textContent = expense.title;
+      title.style.margin = "0 0 10px";
+
+      const amount = document.createElement("p");
+      amount.textContent = formatExpenseAmount(expense.amount);
+      amount.style.cssText =
+        "font-size:16px;font-weight:bold;color:#b42318;margin:8px 0;";
+
+      const scope = document.createElement("p");
+      scope.textContent =
+        expense.scope === "project"
+          ? "نوع: هزینه پروژه‌ای"
+          : "نوع: هزینه عمومی";
+
+      const category = document.createElement("p");
+      category.textContent =
+        "دسته‌بندی: " +
+        (expenseCategoryNames[expense.category] || "نامشخص");
+
+      const date = document.createElement("p");
+      date.textContent = "تاریخ: " + expense.date;
+
+      const notes = document.createElement("p");
+      notes.textContent = expense.notes || "";
+
+      [scope, category, date, notes].forEach(item => {
+        item.style.cssText =
+          "font-size:13px;color:#687386;margin:6px 0;";
+      });
+
+      const deleteButton = createActionButton(
+        "حذف هزینه",
+        "#fbe9e9",
+        "#b42318",
+        () => removeExpense(expense.id, expense.title)
+      );
+
+      card.append(
+        title,
+        amount,
+        scope,
+        category,
+        date,
+        notes,
+        deleteButton
+      );
+
+      expenseList.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error(error);
+    alert("دریافت فهرست هزینه‌ها ناموفق بود.");
+  }
+}
+
+// ثبت هزینه جدید
+expenseForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const amount = Number(expenseAmount.value);
+
+  if (
+    !expenseTitle.value.trim() ||
+    !Number.isSafeInteger(amount) ||
+    amount <= 0 ||
+    !expenseDate.value
+  ) {
+    alert("لطفاً اطلاعات هزینه را به‌درستی وارد کنید.");
+    return;
+  }
+
+  const expenseData = {
+    title: expenseTitle.value.trim(),
+    scope: expenseScope.value,
+    category: expenseCategory.value,
+    amount,
+    date: expenseDate.value,
+    notes: expenseNotes.value.trim(),
+    createdAt: new Date().toISOString()
+  };
+
+  try {
+    await addRecord("expenses", expenseData);
+
+    alert("هزینه با موفقیت ثبت شد.");
+
+    expenseForm.reset();
+    await loadExpenses();
+
+  } catch (error) {
+    console.error(error);
+    alert("ثبت هزینه با مشکل مواجه شد.");
+  }
+});
+
+// حذف هزینه
+async function removeExpense(id, title) {
+  const confirmed = confirm(
+    "آیا از حذف هزینه «" + title + "» مطمئن هستید؟"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await deleteRecord("expenses", id);
+    await loadExpenses();
+
+    alert("هزینه حذف شد.");
+
+  } catch (error) {
+    console.error(error);
+    alert("حذف هزینه ناموفق بود.");
+  }
+}
+
