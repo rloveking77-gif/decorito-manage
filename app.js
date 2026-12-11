@@ -372,3 +372,47 @@ if ("serviceWorker" in navigator) {
     }
   });
 }
+
+
+// تهیه و دانلود فایل پشتیبان
+const backupButton = document.getElementById("backup-database");
+
+backupButton.addEventListener("click", async () => {
+  try {
+    backupButton.disabled = true;
+    backupButton.textContent = "در حال تهیه نسخه پشتیبان...";
+
+    const backup = await exportDatabaseData();
+
+    const json = JSON.stringify(backup, null, 2);
+
+    const blob = new Blob(
+      [json],
+      { type: "application/json;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    const date = new Date().toISOString().slice(0, 10);
+
+    link.href = url;
+    link.download = `decorito-backup-${date}.json`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    alert("نسخه پشتیبان با موفقیت تهیه شد.");
+
+  } catch (error) {
+    console.error(error);
+    alert("تهیه نسخه پشتیبان ناموفق بود.");
+
+  } finally {
+    backupButton.disabled = false;
+    backupButton.textContent = "تهیه نسخه پشتیبان";
+  }
+});
