@@ -33,6 +33,7 @@ async function initializeApp() {
 }
 
 // نمایش صفحات
+
 function showPage(page) {
   dashboardView.hidden = true;
   customersView.hidden = true;
@@ -41,6 +42,7 @@ function showPage(page) {
   document.getElementById("invoices-view").hidden = true;
   document.getElementById("preinvoices-view").hidden = true;
   document.getElementById("settings-view").hidden = true;
+  document.getElementById("expenses-view").hidden = true;
 
   const target = document.getElementById(page + "-view");
 
@@ -48,6 +50,7 @@ function showPage(page) {
     target.hidden = false;
   }
 }
+
 
 // منوی اصلی
 document.querySelectorAll("[data-page]").forEach(button => {
