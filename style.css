@@ -1,88 +1,219 @@
 
 * {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
 body {
+  margin: 0;
+  padding: 0;
   font-family: Tahoma, Arial, sans-serif;
   background: #f3f5f8;
   color: #172033;
-  padding: 20px;
+  direction: rtl;
 }
 
-#app {
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
+button,
+input,
+textarea {
+  font-family: inherit;
 }
 
-header {
+.app-header {
   background: #172033;
   color: white;
-  padding: 25px;
-  border-radius: 18px;
-  margin-bottom: 22px;
+  padding: 22px 20px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.12);
 }
 
-header h1 {
-  font-size: 27px;
-  margin-bottom: 8px;
+.app-header h1 {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: 1px;
 }
 
-header p {
-  color: #cbd5e1;
-  font-size: 14px;
+.app-header p {
+  margin: 7px 0 0;
+  color: #c3cad6;
+  font-size: 12px;
 }
 
-.welcome {
+main {
+  width: 100%;
+  max-width: 700px;
+  margin: auto;
+  padding: 18px;
+}
+
+.welcome-card {
   background: white;
-  padding: 24px;
   border-radius: 16px;
+  padding: 22px;
   margin-bottom: 20px;
-  box-shadow: 0 4px 15px #1720330a;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.04);
 }
 
-.welcome h2 {
+.welcome-card h2 {
+  margin-top: 0;
   font-size: 19px;
+}
+
+.welcome-card p {
+  color: #687386;
+  font-size: 13px;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 13px;
+}
+
+.menu-button {
+  background: white;
+  border: 1px solid #e8ebf0;
+  border-radius: 15px;
+  min-height: 115px;
+  padding: 17px 10px;
+  color: #172033;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+}
+
+.menu-button span {
+  display: block;
+  font-size: 27px;
   margin-bottom: 12px;
 }
 
-.welcome p {
-  color: #64748b;
+.menu-button:active {
+  transform: scale(0.97);
+}
+
+.page-heading {
+  margin-bottom: 20px;
+}
+
+.page-heading h2 {
+  font-size: 21px;
+  margin: 20px 0 8px;
+}
+
+.page-heading p {
+  font-size: 13px;
+  color: #778194;
+}
+
+.back-button {
+  background: transparent;
+  border: none;
+  color: #526078;
   font-size: 14px;
-  line-height: 2;
-}
-
-.menu {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.menu button {
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 22px 10px;
-  font-family: inherit;
-  font-size: 15px;
-  color: #172033;
+  padding: 8px 0;
   cursor: pointer;
-  min-height: 85px;
 }
 
-.menu button:active {
-  background: #e8edf5;
+.customer-form-card,
+.customer-list-section {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.04);
 }
 
-@media (max-width: 360px) {
-  body {
-    padding: 12px;
-  }
+.customer-form-card h3,
+.customer-list-section h3 {
+  font-size: 16px;
+  margin: 0 0 20px;
+}
 
-  .menu button {
-    font-size: 13px;
+label {
+  display: block;
+  font-size: 13px;
+  margin: 15px 0 8px;
+  color: #354158;
+  font-weight: bold;
+}
+
+input,
+textarea {
+  width: 100%;
+  border: 1px solid #dfe4ec;
+  background: #fafbfc;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 14px;
+  outline: none;
+  color: #172033;
+}
+
+input:focus,
+textarea:focus {
+  border-color: #b28b4b;
+  background: white;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 75px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #a3aab6;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.form-actions button {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#save-customer {
+  background: #172033;
+  color: white;
+}
+
+#cancel-edit {
+  background: #e9edf3;
+  color: #354158;
+}
+
+#customer-search {
+  margin-bottom: 15px;
+}
+
+#customer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#customer-list > p {
+  color: #8992a1;
+  text-align: center;
+  font-size: 13px;
+  padding: 20px 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (min-width: 600px) {
+  main {
+    padding: 25px;
   }
 }
