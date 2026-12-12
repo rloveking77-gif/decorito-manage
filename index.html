@@ -181,6 +181,53 @@
   <strong id="detail-balance">۰ تومان</strong>  
 </div>
 
+
+<!-- ثبت پرداخت جدید -->
+<div class="customer-form-card">
+  <h3>ثبت پرداخت جدید</h3>
+
+  <form id="payment-form">
+
+    <label for="payment-invoice">اتصال به فاکتور (اختیاری)</label>
+    <select id="payment-invoice">
+      <option value="">پرداخت کلی مشتری</option>
+    </select>
+
+    <label for="payment-amount">مبلغ پرداخت (تومان)</label>
+    <input
+      type="number"
+      id="payment-amount"
+      min="1"
+      step="1"
+      placeholder="مثلاً 10000000"
+      required
+    >
+
+    <label for="payment-date">تاریخ پرداخت</label>
+    <input type="date" id="payment-date" required>
+
+    <label for="payment-method">روش پرداخت</label>
+    <select id="payment-method" required>
+      <option value="cash">نقدی</option>
+      <option value="card">کارت‌به‌کارت</option>
+      <option value="transfer">واریز بانکی</option>
+      <option value="other">سایر</option>
+    </select>
+
+    <label for="payment-notes">توضیحات پرداخت</label>
+    <textarea
+      id="payment-notes"
+      placeholder="مثلاً بیعانه اجرای پروژه"
+    ></textarea>
+
+    <button type="submit" id="save-payment">
+      ثبت پرداخت
+    </button>
+
+  </form>
+</div>
+
+
   </div>    <!-- سوابق مشتری -->    <div class="customer-list-section">  
     <h3>سوابق فاکتورها</h3>  
     <div id="detail-invoices">  
