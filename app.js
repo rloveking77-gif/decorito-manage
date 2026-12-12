@@ -538,15 +538,33 @@ async function loadInvoices() {
           : "بستن جزئیات";
       });
 
-      card.append(
-        title,
-        customer,
-        date,
-        details,
-        total,
-        detailButton,
-        detailBox
-      );
+// دکمه حذف فاکتور
+const deleteButton = document.createElement("button");
+
+deleteButton.type = "button";
+deleteButton.textContent = "حذف فاکتور";
+
+deleteButton.style.cssText =
+  "width:100%;padding:11px;border:0;border-radius:8px;" +
+  "background:#fbe9e9;color:#b42318;margin-top:8px;";
+
+deleteButton.addEventListener("click", () => {
+  removeInvoice(
+    invoice.id,
+    invoice.invoiceNumber || invoice.id
+  );
+});
+
+card.append(
+  title,
+  customer,
+  date,
+  details,
+  total,
+  detailButton,
+  deleteButton,
+  detailBox
+);
 
       invoiceList.appendChild(card);
     });
