@@ -41,6 +41,19 @@ const invoiceFinalTotal = $("invoice-final-total");
 
 let invoiceItemCounter = 0;
 let editingInvoiceId = null;
+// متغیرهای مدیریت پیش‌فاکتور
+let preinvoiceItemCounter = 0;
+let editingPreinvoiceId = null;
+const preinvoiceCustomer = $("preinvoice-customer");
+const preinvoiceDate = $("preinvoice-date");
+const preinvoiceDiscount = $("preinvoice-discount");
+
+const preinvoiceSubtotal = $("preinvoice-subtotal");
+const preinvoiceDiscountPercent = $("preinvoice-discount-percent");
+const preinvoiceFinalTotal = $("preinvoice-final-total");
+
+const preinvoiceItems = $("preinvoice-items");
+const preinvoiceForm = $("preinvoice-form");
 const customerSearch = $("customer-search");
 
 const customerId = $("customer-id");
