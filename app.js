@@ -40,6 +40,7 @@ const invoiceDiscountPercent = $("invoice-discount-percent");
 const invoiceFinalTotal = $("invoice-final-total");
 
 let invoiceItemCounter = 0;
+let editingInvoiceId = null;
 const customerSearch = $("customer-search");
 
 const customerId = $("customer-id");
@@ -568,6 +569,87 @@ async function removeInvoice(id, invoiceNumber) {
     showMessage("حذف فاکتور ناموفق بود.");
   }
 }
+
+// ==========================================
+// بارگذاری فاکتور برای ویرایش
+// ==========================================
+
+async function editInvoice(id) {
+  try {
+    const invoice = await getRecord("invoices", Number(id));
+
+    if (!invoice || invoice.type !== "invoice") {
+      showMessage("فاکتور موردنظر پیدا نشد.");
+      return;
+    }
+
+    editingInvoiceId = invoice.id;
+
+    // بارگذاری اطلاعات اصلی فاکتور
+    invoiceCustomer.value = String(invoice.customerId);
+    invoiceDate.value = invoice.date || "";
+    $("invoice-description").value = invoice.description || "";
+    invoiceDiscount.value = invoice.discount || 0;
+
+    // پاک کردن خدمات قبلی از فرم
+    invoiceItems.replaceChildren();
+    invoiceItemCounter = 0;
+
+    // بارگذاری خدمات فاکتور
+    (invoice.items || []).forEach(item => {
+      addInvoiceItem();
+
+      const card = invoiceItems.querySelector(
+        ".invoice-item-card:last-child"
+      );
+
+      if (!card) return;
+
+      const unitField = card.querySelector(".invoice-item-unit");
+
+      unitField.value = item.unit || "meter";
+      unitField.dispatchEvent(
+        new Event("change", { bubbles: true })
+      );
+
+      card.querySelector(".invoice-item-name").value =
+        item.name || "";
+
+      card.querySelector(".invoice-item-quantity").value =
+        item.quantity ?? "";
+
+      card.querySelector(".invoice-item-price").value =
+        item.unitPrice ?? "";
+
+      card.querySelector(".invoice-item-agreed").value =
+        item.agreedAmount ?? "";
+    });
+
+    // محاسبه دوباره مبالغ
+    calculateInvoiceTotal();
+
+    // تغییر عنوان دکمه ذخیره
+    const saveButton = $("save-invoice");
+
+    if (saveButton) {
+      saveButton.textContent = "ذخیره تغییرات";
+    }
+
+    // رفتن به صفحه فاکتورها
+    showPage("invoices");
+
+    showMessage(
+      "فاکتور شماره " +
+      (invoice.invoiceNumber || invoice.id) +
+      " برای ویرایش آماده است."
+    );
+
+  } catch (error) {
+    console.error("خطا در بارگذاری فاکتور برای ویرایش:", error);
+    showMessage("بارگذاری فاکتور برای ویرایش ناموفق بود.");
+  }
+}
+
 
 
 
