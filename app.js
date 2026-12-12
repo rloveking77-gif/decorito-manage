@@ -341,6 +341,7 @@ on("invoice-discount", "input", calculateInvoiceTotal);
 
 // نمایش فهرست فاکتورهای ثبت‌شده
 
+
 async function loadInvoices() {
   const invoiceList = $("invoice-list");
   if (!invoiceList) return;
@@ -366,29 +367,23 @@ async function loadInvoices() {
         "background:#fafbfc;border:1px solid #e8ebf0;" +
         "border-radius:12px;padding:15px;margin-bottom:12px;";
 
-      // شماره فاکتور
       const title = document.createElement("h4");
       title.textContent =
         "فاکتور شماره " + (invoice.invoiceNumber || invoice.id);
-
       title.style.margin = "0 0 12px";
 
-      // نام مشتری
       const customer = document.createElement("p");
       customer.textContent =
         "مشتری: " + (invoice.customerSnapshot?.name || "نامشخص");
 
-      // تاریخ
       const date = document.createElement("p");
       date.textContent = "تاریخ: " + (invoice.date || "-");
 
-      // تعداد خدمات
       const items = Array.isArray(invoice.items) ? invoice.items : [];
 
       const details = document.createElement("p");
       details.textContent = "تعداد خدمات: " + items.length;
 
-      // مبلغ نهایی
       const total = document.createElement("p");
       total.textContent =
         "مبلغ نهایی: " + formatAmount(invoice.finalTotal);
@@ -401,16 +396,13 @@ async function loadInvoices() {
           "font-size:13px;color:#687386;margin:6px 0;";
       });
 
-      // بخش جزئیات فاکتور
       const detailBox = document.createElement("div");
-
       detailBox.hidden = true;
 
       detailBox.style.cssText =
         "margin-top:15px;padding-top:12px;" +
         "border-top:1px solid #e8ebf0;";
 
-      // اطلاعات مشتری
       const customerInfo = document.createElement("p");
       customerInfo.textContent =
         "شماره تماس: " +
@@ -418,16 +410,13 @@ async function loadInvoices() {
 
       detailBox.appendChild(customerInfo);
 
-      // توضیحات فاکتور
       if (invoice.description) {
         const description = document.createElement("p");
         description.textContent =
           "توضیحات: " + invoice.description;
-
         detailBox.appendChild(description);
       }
 
-      // عنوان خدمات
       const itemsTitle = document.createElement("h4");
       itemsTitle.textContent = "جزئیات خدمات";
       itemsTitle.style.margin = "15px 0 10px";
@@ -441,7 +430,6 @@ async function loadInvoices() {
         agreed: "توافقی"
       };
 
-      // نمایش تک‌تک خدمات
       items.forEach((item, index) => {
         const itemBox = document.createElement("div");
 
@@ -472,25 +460,17 @@ async function loadInvoices() {
         itemTotal.textContent =
           "مبلغ خدمت: " + formatAmount(item.total);
 
-        itemTotal.style.fontWeight = "bold";
-
         [unit, quantity, price, itemTotal].forEach(element => {
-          element.style.cssText +=
+          element.style.cssText =
             "font-size:13px;margin:7px 0;color:#687386;";
         });
 
-        itemBox.append(
-          itemName,
-          unit,
-          quantity,
-          price,
-          itemTotal
-        );
+        itemTotal.style.fontWeight = "bold";
 
+        itemBox.append(itemName, unit, quantity, price, itemTotal);
         detailBox.appendChild(itemBox);
       });
 
-      // خلاصه مالی
       const subtotal = document.createElement("p");
       subtotal.textContent =
         "جمع کل: " + formatAmount(invoice.subtotal);
@@ -513,16 +493,9 @@ async function loadInvoices() {
       finalTotal.style.cssText =
         "font-weight:bold;color:#167647;font-size:16px;";
 
-      detailBox.append(
-        subtotal,
-        discount,
-        discountPercent,
-        finalTotal
-      );
+      detailBox.append(subtotal, discount, discountPercent, finalTotal);
 
-      // دکمه مشاهده جزئیات
       const detailButton = document.createElement("button");
-
       detailButton.type = "button";
       detailButton.textContent = "مشاهده جزئیات";
 
@@ -538,33 +511,31 @@ async function loadInvoices() {
           : "بستن جزئیات";
       });
 
-// دکمه حذف فاکتور
-const deleteButton = document.createElement("button");
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.textContent = "حذف فاکتور";
 
-deleteButton.type = "button";
-deleteButton.textContent = "حذف فاکتور";
+      deleteButton.style.cssText =
+        "width:100%;padding:11px;border:0;border-radius:8px;" +
+        "background:#fbe9e9;color:#b42318;margin-top:8px;";
 
-deleteButton.style.cssText =
-  "width:100%;padding:11px;border:0;border-radius:8px;" +
-  "background:#fbe9e9;color:#b42318;margin-top:8px;";
+      deleteButton.addEventListener("click", () => {
+        removeInvoice(
+          invoice.id,
+          invoice.invoiceNumber || invoice.id
+        );
+      });
 
-deleteButton.addEventListener("click", () => {
-  removeInvoice(
-    invoice.id,
-    invoice.invoiceNumber || invoice.id
-  );
-});
-
-card.append(
-  title,
-  customer,
-  date,
-  details,
-  total,
-  detailButton,
-  deleteButton,
-  detailBox
-);
+      card.append(
+        title,
+        customer,
+        date,
+        details,
+        total,
+        detailButton,
+        deleteButton,
+        detailBox
+      );
 
       invoiceList.appendChild(card);
     });
@@ -572,6 +543,8 @@ card.append(
   } catch (error) {
     console.error("خطا در بارگذاری فاکتورها:", error);
     showMessage("دریافت فهرست فاکتورها ناموفق بود.");
+  }
+}
 
 // حذف فاکتور
 async function removeInvoice(id, invoiceNumber) {
