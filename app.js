@@ -1469,12 +1469,12 @@ document.querySelectorAll("[data-page]").forEach(button => {
       await loadExpenses();
     }
 
-    if (page === "invoices") {
+        if (page === "invoices") {
       await loadInvoices();
+    }
 
-if (page === "preinvoices") {
-  await loadPreinvoices();
-}
+    if (page === "preinvoices") {
+      await loadPreinvoices();
     }
   });
 });
