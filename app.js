@@ -340,6 +340,7 @@ on("invoice-discount", "input", calculateInvoiceTotal);
 // ==========================================
 
 // نمایش فهرست فاکتورهای ثبت‌شده
+
 async function loadInvoices() {
   const invoiceList = $("invoice-list");
   if (!invoiceList) return;
@@ -365,35 +366,188 @@ async function loadInvoices() {
         "background:#fafbfc;border:1px solid #e8ebf0;" +
         "border-radius:12px;padding:15px;margin-bottom:12px;";
 
+      // شماره فاکتور
       const title = document.createElement("h4");
       title.textContent =
-        "فاکتور شماره " + invoice.invoiceNumber;
-      title.style.margin = "0 0 10px";
+        "فاکتور شماره " + (invoice.invoiceNumber || invoice.id);
 
+      title.style.margin = "0 0 12px";
+
+      // نام مشتری
       const customer = document.createElement("p");
       customer.textContent =
         "مشتری: " + (invoice.customerSnapshot?.name || "نامشخص");
 
+      // تاریخ
       const date = document.createElement("p");
       date.textContent = "تاریخ: " + (invoice.date || "-");
 
+      // تعداد خدمات
+      const items = Array.isArray(invoice.items) ? invoice.items : [];
+
+      const details = document.createElement("p");
+      details.textContent = "تعداد خدمات: " + items.length;
+
+      // مبلغ نهایی
       const total = document.createElement("p");
       total.textContent =
         "مبلغ نهایی: " + formatAmount(invoice.finalTotal);
 
       total.style.cssText =
-        "font-weight:bold;color:#167647;margin:10px 0;";
-
-      const details = document.createElement("p");
-      details.textContent =
-        "تعداد خدمات: " + invoice.items.length;
+        "font-weight:bold;color:#167647;margin:12px 0;";
 
       [customer, date, details].forEach(item => {
         item.style.cssText =
           "font-size:13px;color:#687386;margin:6px 0;";
       });
 
-      card.append(title, customer, date, details, total);
+      // بخش جزئیات فاکتور
+      const detailBox = document.createElement("div");
+
+      detailBox.hidden = true;
+
+      detailBox.style.cssText =
+        "margin-top:15px;padding-top:12px;" +
+        "border-top:1px solid #e8ebf0;";
+
+      // اطلاعات مشتری
+      const customerInfo = document.createElement("p");
+      customerInfo.textContent =
+        "شماره تماس: " +
+        (invoice.customerSnapshot?.phone || "ثبت نشده");
+
+      detailBox.appendChild(customerInfo);
+
+      // توضیحات فاکتور
+      if (invoice.description) {
+        const description = document.createElement("p");
+        description.textContent =
+          "توضیحات: " + invoice.description;
+
+        detailBox.appendChild(description);
+      }
+
+      // عنوان خدمات
+      const itemsTitle = document.createElement("h4");
+      itemsTitle.textContent = "جزئیات خدمات";
+      itemsTitle.style.margin = "15px 0 10px";
+
+      detailBox.appendChild(itemsTitle);
+
+      const unitNames = {
+        meter: "متر",
+        roll: "رول",
+        count: "تعداد",
+        agreed: "توافقی"
+      };
+
+      // نمایش تک‌تک خدمات
+      items.forEach((item, index) => {
+        const itemBox = document.createElement("div");
+
+        itemBox.style.cssText =
+          "background:white;border:1px solid #e8ebf0;" +
+          "border-radius:9px;padding:12px;margin-bottom:10px;";
+
+        const itemName = document.createElement("strong");
+        itemName.textContent =
+          (index + 1) + ". " + (item.name || "بدون نام");
+
+        const unit = document.createElement("p");
+        unit.textContent =
+          "واحد: " + (unitNames[item.unit] || item.unit || "-");
+
+        const quantity = document.createElement("p");
+        quantity.textContent =
+          "مقدار: " +
+          (item.unit === "agreed" ? "-" : item.quantity);
+
+        const price = document.createElement("p");
+        price.textContent =
+          item.unit === "agreed"
+            ? "مبلغ توافقی: " + formatAmount(item.agreedAmount)
+            : "قیمت هر واحد: " + formatAmount(item.unitPrice);
+
+        const itemTotal = document.createElement("p");
+        itemTotal.textContent =
+          "مبلغ خدمت: " + formatAmount(item.total);
+
+        itemTotal.style.fontWeight = "bold";
+
+        [unit, quantity, price, itemTotal].forEach(element => {
+          element.style.cssText +=
+            "font-size:13px;margin:7px 0;color:#687386;";
+        });
+
+        itemBox.append(
+          itemName,
+          unit,
+          quantity,
+          price,
+          itemTotal
+        );
+
+        detailBox.appendChild(itemBox);
+      });
+
+      // خلاصه مالی
+      const subtotal = document.createElement("p");
+      subtotal.textContent =
+        "جمع کل: " + formatAmount(invoice.subtotal);
+
+      const discount = document.createElement("p");
+      discount.textContent =
+        "مبلغ تخفیف: " + formatAmount(invoice.discount);
+
+      const discountPercent = document.createElement("p");
+      discountPercent.textContent =
+        "درصد تخفیف: " +
+        Number(invoice.discountPercent || 0).toLocaleString("fa-IR", {
+          maximumFractionDigits: 2
+        }) + "٪";
+
+      const finalTotal = document.createElement("p");
+      finalTotal.textContent =
+        "مبلغ نهایی: " + formatAmount(invoice.finalTotal);
+
+      finalTotal.style.cssText =
+        "font-weight:bold;color:#167647;font-size:16px;";
+
+      detailBox.append(
+        subtotal,
+        discount,
+        discountPercent,
+        finalTotal
+      );
+
+      // دکمه مشاهده جزئیات
+      const detailButton = document.createElement("button");
+
+      detailButton.type = "button";
+      detailButton.textContent = "مشاهده جزئیات";
+
+      detailButton.style.cssText =
+        "width:100%;padding:11px;border:0;border-radius:8px;" +
+        "background:#172033;color:white;margin-top:10px;";
+
+      detailButton.addEventListener("click", () => {
+        detailBox.hidden = !detailBox.hidden;
+
+        detailButton.textContent = detailBox.hidden
+          ? "مشاهده جزئیات"
+          : "بستن جزئیات";
+      });
+
+      card.append(
+        title,
+        customer,
+        date,
+        details,
+        total,
+        detailButton,
+        detailBox
+      );
+
       invoiceList.appendChild(card);
     });
 
@@ -402,6 +556,7 @@ async function loadInvoices() {
     showMessage("دریافت فهرست فاکتورها ناموفق بود.");
   }
 }
+
 
 
 // ثبت فاکتور جدید
