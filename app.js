@@ -1014,6 +1014,11 @@ on("back-to-customers", "click", async () => {
   await loadCustomers();
 });
 
+invoiceCustomer.value = "";
+invoiceDate.value = "";
+$("invoice-description").value = "";
+invoiceDiscount.value = 0;
+
 // ==========================================
 // 5. مدیریت مشتریان
 // ==========================================
