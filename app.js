@@ -512,6 +512,20 @@ async function loadInvoices() {
           : "بستن جزئیات";
       });
 
+
+const editButton = document.createElement("button");
+editButton.type = "button";
+editButton.textContent = "ویرایش فاکتور";
+
+editButton.style.cssText =
+  "width:100%;padding:11px;border:0;border-radius:8px;" +
+  "background:#e8eefc;color:#234b91;margin-top:10px;";
+
+editButton.addEventListener("click", () => {
+  editInvoice(invoice.id);
+});
+
+
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
       deleteButton.textContent = "حذف فاکتور";
@@ -528,15 +542,16 @@ async function loadInvoices() {
       });
 
       card.append(
-        title,
-        customer,
-        date,
-        details,
-        total,
-        detailButton,
-        deleteButton,
-        detailBox
-      );
+  title,
+  customer,
+  date,
+  details,
+  total,
+  editButton,
+  detailButton,
+  deleteButton,
+  detailBox
+);
 
       invoiceList.appendChild(card);
     });
@@ -654,6 +669,8 @@ async function editInvoice(id) {
 
 
 // ثبت فاکتور جدید
+
+      
 on("invoice-form", "submit", async event => {
   event.preventDefault();
 
@@ -778,8 +795,7 @@ on("invoice-form", "submit", async event => {
     subtotal,
     discount: validDiscount,
     discountPercent,
-    finalTotal,
-    createdAt: new Date().toISOString()
+    finalTotal
   };
 
   const saveButton = $("save-invoice");
@@ -787,26 +803,59 @@ on("invoice-form", "submit", async event => {
   try {
     if (saveButton) {
       saveButton.disabled = true;
-      saveButton.textContent = "در حال ثبت...";
+      saveButton.textContent = "در حال ذخیره...";
     }
 
-    // ذخیره اولیه و دریافت شناسه خودکار
-    const newId = await addRecord("invoices", invoiceData);
+    if (editingInvoiceId !== null) {
 
-    // ساخت شماره فاکتور بر اساس شناسه دیتابیس
-    invoiceData.id = newId;
-    invoiceData.invoiceNumber =
-      "D-" + String(newId).padStart(5, "0");
+      // ویرایش فاکتور قبلی
+      const existingInvoice = await getRecord(
+        "invoices",
+        Number(editingInvoiceId)
+      );
 
-    await updateRecord("invoices", invoiceData);
+      if (!existingInvoice || existingInvoice.type !== "invoice") {
+        throw new Error("فاکتور موردنظر برای ویرایش پیدا نشد.");
+      }
 
-    showMessage(
-      "فاکتور شماره " + invoiceData.invoiceNumber +
-      " با موفقیت ثبت شد."
-    );
+      const updatedInvoice = {
+        ...existingInvoice,
+        ...invoiceData,
+        id: existingInvoice.id,
+        invoiceNumber: existingInvoice.invoiceNumber,
+        createdAt: existingInvoice.createdAt
+      };
 
+      await updateRecord("invoices", updatedInvoice);
+
+      showMessage(
+        "فاکتور شماره " +
+        updatedInvoice.invoiceNumber +
+        " با موفقیت ویرایش شد."
+      );
+
+    } else {
+
+      // ثبت فاکتور جدید
+      invoiceData.createdAt = new Date().toISOString();
+
+      const newId = await addRecord("invoices", invoiceData);
+
+      invoiceData.id = newId;
+      invoiceData.invoiceNumber =
+        "D-" + String(newId).padStart(5, "0");
+
+      await updateRecord("invoices", invoiceData);
+
+      showMessage(
+        "فاکتور شماره " +
+        invoiceData.invoiceNumber +
+        " با موفقیت ثبت شد."
+      );
+    }
+
+    // بازنشانی فرم
     invoiceForm.reset();
-
     invoiceItems.replaceChildren();
 
     const placeholder = document.createElement("p");
@@ -814,14 +863,15 @@ on("invoice-form", "submit", async event => {
     invoiceItems.appendChild(placeholder);
 
     invoiceItemCounter = 0;
+    editingInvoiceId = null;
 
     calculateInvoiceTotal();
 
     await loadInvoices();
 
   } catch (error) {
-    console.error("خطا در ثبت فاکتور:", error);
-    showMessage("ثبت فاکتور ناموفق بود. اطلاعات را بررسی کنید.");
+    console.error("خطا در ذخیره فاکتور:", error);
+    showMessage("ذخیره فاکتور ناموفق بود. اطلاعات را بررسی کنید.");
 
   } finally {
     if (saveButton) {
@@ -830,6 +880,8 @@ on("invoice-form", "submit", async event => {
     }
   }
 });
+
+
 
 
 // ==========================================
