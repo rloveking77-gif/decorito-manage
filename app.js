@@ -41,6 +41,7 @@ const invoiceFinalTotal = $("invoice-final-total");
 
 let invoiceItemCounter = 0;
 let editingInvoiceId = null;
+let activeCustomerId = null;
 // متغیرهای مدیریت پیش‌فاکتور
 let preinvoiceItemCounter = 0;
 let editingPreinvoiceId = null;
@@ -893,6 +894,72 @@ function cancelInvoiceEdit() {
 // اتصال دکمه لغو ویرایش
 on("cancel-invoice-edit", "click", cancelInvoiceEdit);
 
+// ثبت پرداخت مشتری
+on("payment-form", "submit", async event => {
+  event.preventDefault();
+
+  if (!activeCustomerId) {
+    showMessage("ابتدا پرونده یک مشتری را باز کنید.");
+    return;
+  }
+
+  const amount = Number($("payment-amount").value);
+  const date = $("payment-date").value;
+  const method = $("payment-method").value;
+  const notes = $("payment-notes").value.trim();
+
+  const selectedInvoiceId = $("payment-invoice").value;
+  const invoiceId = selectedInvoiceId
+    ? Number(selectedInvoiceId)
+    : null;
+
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    showMessage("مبلغ پرداخت معتبر نیست.");
+    return;
+  }
+
+  if (!date) {
+    showMessage("تاریخ پرداخت را وارد کنید.");
+    return;
+  }
+
+  if (invoiceId !== null) {
+    const invoice = await getRecord("invoices", invoiceId);
+
+    if (
+      !invoice ||
+      Number(invoice.customerId) !== activeCustomerId ||
+      invoice.type !== "invoice"
+    ) {
+      showMessage("فاکتور انتخاب‌شده معتبر نیست.");
+      return;
+    }
+  }
+
+  try {
+    const paymentData = {
+      customerId: activeCustomerId,
+      invoiceId,
+      amount,
+      date,
+      method,
+      notes,
+      createdAt: new Date().toISOString()
+    };
+
+    await addRecord("payments", paymentData);
+
+    $("payment-form").reset();
+
+    await openCustomerDetail(activeCustomerId);
+
+    showMessage("پرداخت با موفقیت ثبت شد.");
+
+  } catch (error) {
+    console.error("خطا در ثبت پرداخت:", error);
+    showMessage("ثبت پرداخت ناموفق بود.");
+  }
+});
 
 // حذف فاکتور
 async function removeInvoice(id, invoiceNumber) {
@@ -1810,6 +1877,8 @@ async function openCustomerDetail(id) {
       return;
     }
 
+activeCustomerId = Number(customer.id);
+
     // نمایش اطلاعات اصلی مشتری
     const detailFields = {
       "detail-customer-name": customer.name || "-",
@@ -1859,6 +1928,46 @@ async function openCustomerDetail(id) {
     const customerPreinvoices = customerDocuments.filter(
       item => item.type === "preinvoice"
     );
+
+// آماده‌سازی فهرست فاکتورهای قابل اتصال به پرداخت
+const paymentInvoiceSelect = $("payment-invoice");
+
+if (paymentInvoiceSelect) {
+  paymentInvoiceSelect.replaceChildren();
+
+  const defaultOption = document.createElement("option");
+  defaultOption.value = "";
+  defaultOption.textContent = "پرداخت کلی مشتری";
+
+  paymentInvoiceSelect.appendChild(defaultOption);
+
+  customerInvoices.forEach(invoice => {
+    const option = document.createElement("option");
+
+    option.value = invoice.id;
+    option.textContent =
+      (invoice.invoiceNumber || invoice.id) +
+      " | " +
+      (invoice.date || "-") +
+      " | " +
+      formatAmount(invoice.finalTotal || 0);
+
+    paymentInvoiceSelect.appendChild(option);
+  });
+}
+
+// دریافت پرداخت‌های مشتری
+const allPayments = await getAllRecords("payments");
+
+const customerPayments = allPayments.filter(
+  payment =>
+    Number(payment.customerId) === Number(customer.id)
+);
+
+const paymentTotal = customerPayments.reduce(
+  (sum, payment) => sum + (Number(payment.amount) || 0),
+  0
+);
 
     // نمایش سوابق فاکتور
     const invoiceContainer = $("detail-invoices");
@@ -1979,6 +2088,71 @@ async function openCustomerDetail(id) {
       }
     }
 
+// نمایش سوابق پرداخت
+const paymentContainer = $("detail-payments");
+
+if (paymentContainer) {
+  paymentContainer.replaceChildren();
+
+  if (customerPayments.length === 0) {
+    paymentContainer.textContent = "هنوز پرداختی ثبت نشده است.";
+  } else {
+    customerPayments.sort((a, b) =>
+      new Date(b.date) - new Date(a.date)
+    );
+
+    customerPayments.forEach(payment => {
+      const card = document.createElement("div");
+      card.className = "section-card";
+
+      const amount = document.createElement("p");
+      amount.textContent =
+        "مبلغ پرداخت: " + formatAmount(payment.amount);
+
+      const date = document.createElement("p");
+      date.textContent = "تاریخ: " + (payment.date || "-");
+
+      const methods = {
+        cash: "نقدی",
+        card: "کارت‌به‌کارت",
+        transfer: "واریز بانکی",
+        other: "سایر"
+      };
+
+      const method = document.createElement("p");
+      method.textContent =
+        "روش پرداخت: " + (methods[payment.method] || "نامشخص");
+
+      const notes = document.createElement("p");
+      notes.textContent =
+        "توضیحات: " + (payment.notes || "-");
+
+      const invoice = document.createElement("p");
+      invoice.textContent = payment.invoiceId
+        ? "اتصال به فاکتور شماره " + payment.invoiceId
+        : "پرداخت کلی مشتری";
+
+      const deleteButton = createActionButton(
+  "حذف پرداخت",
+  "#fbe9e9",
+  "#b42318",
+  () => removePayment(payment.id)
+);
+
+card.append(
+  amount,
+  date,
+  method,
+  notes,
+  invoice,
+  deleteButton
+);
+
+paymentContainer.appendChild(card);
+    });
+  }
+}
+
     // به‌روزرسانی خلاصه حساب
     const totalInvoicesElement = $("detail-total-invoices");
 
@@ -1986,23 +2160,46 @@ async function openCustomerDetail(id) {
       totalInvoicesElement.textContent = formatAmount(invoiceTotal);
     }
 
-    // پرداخت‌ها هنوز به فاکتورها متصل نشده‌اند
-    const paymentsElement = $("detail-total-payments");
-    const balanceElement = $("detail-balance");
+// به‌روزرسانی مجموع پرداخت‌ها و مانده حساب
+const paymentsElement = $("detail-total-payments");
+const balanceElement = $("detail-balance");
 
-    if (paymentsElement) {
-      paymentsElement.textContent = formatAmount(0);
-    }
+if (paymentsElement) {
+  paymentsElement.textContent = formatAmount(paymentTotal);
+}
 
-    if (balanceElement) {
-      balanceElement.textContent = formatAmount(invoiceTotal);
-    }
+if (balanceElement) {
+  balanceElement.textContent = formatAmount(
+    invoiceTotal - paymentTotal
+  );
+}
 
     showPage("customer-detail");
 
   } catch (error) {
     console.error("خطا در باز کردن پرونده مشتری:", error);
     showMessage("باز کردن پرونده مشتری ناموفق بود.");
+  }
+}
+
+// حذف پرداخت مشتری
+async function removePayment(id) {
+  const confirmed = confirm(
+    "آیا از حذف این پرداخت مطمئن هستید؟"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await deleteRecord("payments", Number(id));
+
+    await openCustomerDetail(activeCustomerId);
+
+    showMessage("پرداخت با موفقیت حذف شد.");
+
+  } catch (error) {
+    console.error("خطا در حذف پرداخت:", error);
+    showMessage("حذف پرداخت ناموفق بود.");
   }
 }
 
