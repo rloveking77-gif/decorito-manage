@@ -68,7 +68,7 @@
       <input  
         type="text"  
         id="customer-name"  
-        placeholder="مثلاً علی رضایی"  
+        placeholder="مثلاً پارسا پناهی"  
         required  
       >  
 
@@ -308,8 +308,10 @@
 
     <form id="preinvoice-form">
 
-      <label for="preinvoice-customer">انتخاب مشتری</label>
-      <select id="preinvoice-customer" required>
+      <label for="preinvoice-customer">مشتری (اختیاری)</label>
+<select id="preinvoice-customer">
+  <option value="">بدون انتخاب مشتری</option>
+</select>
         <option value="">انتخاب مشتری</option>
       </select>
 
