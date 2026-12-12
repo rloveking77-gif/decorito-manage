@@ -1810,6 +1810,7 @@ async function openCustomerDetail(id) {
       return;
     }
 
+    // نمایش اطلاعات اصلی مشتری
     const detailFields = {
       "detail-customer-name": customer.name || "-",
       "detail-customer-phone": customer.phone || "-",
@@ -1818,11 +1819,12 @@ async function openCustomerDetail(id) {
       "detail-customer-notes": customer.notes || "-"
     };
 
-    Object.entries(detailFields).forEach(([id, value]) => {
-      const element = $(id);
+    Object.entries(detailFields).forEach(([fieldId, value]) => {
+      const element = $(fieldId);
       if (element) element.textContent = value;
     });
 
+    // تاریخ ثبت مشتری
     let createdDate = "-";
 
     if (customer.createdAt) {
@@ -1843,18 +1845,158 @@ async function openCustomerDetail(id) {
       createdElement.textContent = createdDate;
     }
 
-    // اطلاعات مالی تا زمان تکمیل سیستم فاکتور موقت است
+    // دریافت فاکتورها و پیش‌فاکتورها
+    const allDocuments = await getAllRecords("invoices");
 
-    const financialFields = [
-      "detail-total-invoices",
-      "detail-total-payments",
-      "detail-balance"
-    ];
+    const customerDocuments = allDocuments.filter(item =>
+      Number(item.customerId) === Number(customer.id)
+    );
 
-    financialFields.forEach(id => {
-      const element = $(id);
-      if (element) element.textContent = "۰ تومان";
-    });
+    const customerInvoices = customerDocuments.filter(
+      item => item.type === "invoice"
+    );
+
+    const customerPreinvoices = customerDocuments.filter(
+      item => item.type === "preinvoice"
+    );
+
+    // نمایش سوابق فاکتور
+    const invoiceContainer = $("detail-invoices");
+
+    let invoiceTotal = 0;
+
+    if (invoiceContainer) {
+      invoiceContainer.replaceChildren();
+
+      if (customerInvoices.length === 0) {
+        invoiceContainer.textContent = "هنوز فاکتوری ثبت نشده است.";
+      } else {
+        customerInvoices.sort((a, b) => Number(b.id) - Number(a.id));
+
+        customerInvoices.forEach(invoice => {
+          invoiceTotal += Number(invoice.finalTotal) || 0;
+
+          const card = document.createElement("div");
+          card.className = "section-card";
+
+          const title = document.createElement("h4");
+          title.textContent =
+            "فاکتور شماره " +
+            (invoice.invoiceNumber || invoice.id);
+
+          const date = document.createElement("p");
+          date.textContent = "تاریخ: " + (invoice.date || "-");
+
+          const amount = document.createElement("p");
+          amount.textContent =
+            "مبلغ نهایی: " + formatAmount(invoice.finalTotal || 0);
+
+          const detailButton = document.createElement("button");
+          detailButton.type = "button";
+          detailButton.textContent = "مشاهده جزئیات";
+
+          const details = document.createElement("div");
+          details.hidden = true;
+
+          detailButton.addEventListener("click", () => {
+            details.hidden = !details.hidden;
+            detailButton.textContent = details.hidden
+              ? "مشاهده جزئیات"
+              : "بستن جزئیات";
+          });
+
+          (invoice.items || []).forEach(item => {
+            const itemRow = document.createElement("p");
+
+            itemRow.textContent =
+              (item.name || "خدمت") +
+              " | مقدار: " +
+              (item.unit === "agreed" ? "توافقی" : item.quantity) +
+              " | مبلغ: " +
+              formatAmount(item.total || 0);
+
+            details.appendChild(itemRow);
+          });
+
+          const description = document.createElement("p");
+          description.textContent =
+            "توضیحات: " + (invoice.description || "-");
+
+          details.appendChild(description);
+
+          card.append(
+            title,
+            date,
+            amount,
+            detailButton,
+            details
+          );
+
+          invoiceContainer.appendChild(card);
+        });
+      }
+    }
+
+    // نمایش سوابق پیش‌فاکتور
+    const preinvoiceContainer = $("detail-preinvoices");
+
+    if (preinvoiceContainer) {
+      preinvoiceContainer.replaceChildren();
+
+      if (customerPreinvoices.length === 0) {
+        preinvoiceContainer.textContent =
+          "هنوز پیش‌فاکتوری ثبت نشده است.";
+      } else {
+        customerPreinvoices.sort((a, b) => Number(b.id) - Number(a.id));
+
+        customerPreinvoices.forEach(preinvoice => {
+          const card = document.createElement("div");
+          card.className = "section-card";
+
+          const title = document.createElement("h4");
+          title.textContent =
+            "پیش‌فاکتور شماره " +
+            (preinvoice.preinvoiceNumber || preinvoice.id);
+
+          const date = document.createElement("p");
+          date.textContent = "تاریخ: " + (preinvoice.date || "-");
+
+          const amount = document.createElement("p");
+          amount.textContent =
+            "مبلغ نهایی: " + formatAmount(preinvoice.finalTotal || 0);
+
+          const status = document.createElement("p");
+          status.textContent =
+            "وضعیت: " +
+            (preinvoice.status === "converted"
+              ? "تبدیل‌شده به فاکتور"
+              : "در انتظار");
+
+          card.append(title, date, amount, status);
+
+          preinvoiceContainer.appendChild(card);
+        });
+      }
+    }
+
+    // به‌روزرسانی خلاصه حساب
+    const totalInvoicesElement = $("detail-total-invoices");
+
+    if (totalInvoicesElement) {
+      totalInvoicesElement.textContent = formatAmount(invoiceTotal);
+    }
+
+    // پرداخت‌ها هنوز به فاکتورها متصل نشده‌اند
+    const paymentsElement = $("detail-total-payments");
+    const balanceElement = $("detail-balance");
+
+    if (paymentsElement) {
+      paymentsElement.textContent = formatAmount(0);
+    }
+
+    if (balanceElement) {
+      balanceElement.textContent = formatAmount(invoiceTotal);
+    }
 
     showPage("customer-detail");
 
@@ -1863,6 +2005,7 @@ async function openCustomerDetail(id) {
     showMessage("باز کردن پرونده مشتری ناموفق بود.");
   }
 }
+
 
 // ==========================================
 // 7. پشتیبان‌گیری اطلاعات
