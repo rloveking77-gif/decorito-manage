@@ -489,8 +489,84 @@ function calculateInvoiceTotal() {
   }
 }
 
+
+function calculatePreinvoiceTotal() {
+  if (!preinvoiceItems) return;
+
+  let subtotal = 0;
+
+  const cards = preinvoiceItems.querySelectorAll(
+    ".preinvoice-item-card"
+  );
+
+  cards.forEach(card => {
+    const unit = card.querySelector(
+      ".preinvoice-item-unit"
+    ).value;
+
+    const quantity = Number(
+      card.querySelector(".preinvoice-item-quantity").value
+    ) || 0;
+
+    const price = Number(
+      card.querySelector(".preinvoice-item-price").value
+    ) || 0;
+
+    const agreedAmount = Number(
+      card.querySelector(".preinvoice-item-agreed").value
+    ) || 0;
+
+    let itemTotal = 0;
+
+    if (unit === "agreed") {
+      itemTotal = agreedAmount;
+    } else {
+      itemTotal = quantity * price;
+    }
+
+    itemTotal = Math.max(0, itemTotal);
+
+    card.querySelector(".preinvoice-item-total").textContent =
+      formatAmount(itemTotal);
+
+    subtotal += itemTotal;
+  });
+
+  const discount = Math.max(
+    0,
+    Math.floor(Number(preinvoiceDiscount?.value) || 0)
+  );
+
+  const validDiscount = Math.min(discount, subtotal);
+  const finalTotal = subtotal - validDiscount;
+
+  const discountPercent = subtotal > 0
+    ? (validDiscount / subtotal) * 100
+    : 0;
+
+  if (preinvoiceSubtotal) {
+    preinvoiceSubtotal.textContent = formatAmount(subtotal);
+  }
+
+  if (preinvoiceDiscountPercent) {
+    preinvoiceDiscountPercent.textContent =
+      discountPercent.toLocaleString("fa-IR", {
+        maximumFractionDigits: 2
+      }) + "٪";
+  }
+
+  if (preinvoiceFinalTotal) {
+    preinvoiceFinalTotal.textContent = formatAmount(finalTotal);
+  }
+}
+
+
 // دکمه افزودن خدمت
 on("add-invoice-item", "click", addInvoiceItem);
+
+on("add-preinvoice-item", "click", addPreinvoiceItem);
+
+on("preinvoice-discount", "input", calculatePreinvoiceTotal);
 
 // محاسبه مجدد هنگام تغییر تخفیف
 on("invoice-discount", "input", calculateInvoiceTotal);
