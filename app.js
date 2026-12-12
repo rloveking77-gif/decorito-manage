@@ -547,8 +547,8 @@ editButton.addEventListener("click", () => {
   date,
   details,
   total,
-  editButton,
   detailButton,
+  editButton,
   deleteButton,
   detailBox
 );
