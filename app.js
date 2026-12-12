@@ -554,6 +554,27 @@ async function loadInvoices() {
   } catch (error) {
     console.error("خطا در بارگذاری فاکتورها:", error);
     showMessage("دریافت فهرست فاکتورها ناموفق بود.");
+
+// حذف فاکتور
+async function removeInvoice(id, invoiceNumber) {
+  const confirmed = confirm(
+    "آیا از حذف فاکتور شماره " +
+    invoiceNumber +
+    " مطمئن هستید؟\nاین عملیات قابل بازگشت نیست."
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await deleteRecord("invoices", Number(id));
+
+    showMessage("فاکتور با موفقیت حذف شد.");
+
+    await loadInvoices();
+
+  } catch (error) {
+    console.error("خطا در حذف فاکتور:", error);
+    showMessage("حذف فاکتور ناموفق بود.");
   }
 }
 
