@@ -275,7 +275,8 @@ if (!invoiceItems.querySelector(".invoice-item-card")) {
     input.addEventListener("input", calculateInvoiceTotal);
   });
 
-
+  calculateInvoiceTotal();
+}
 function addPreinvoiceItem() {
   if (!preinvoiceItems) return;
 
@@ -419,10 +420,6 @@ function addPreinvoiceItem() {
   });
 
   calculatePreinvoiceTotal();
-}
-
-
-  calculateInvoiceTotal();
 }
 
 // محاسبه مبلغ هر خدمت و مبلغ کل فاکتور
