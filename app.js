@@ -562,6 +562,39 @@ editButton.addEventListener("click", () => {
   }
 }
 
+
+function cancelInvoiceEdit() {
+  editingInvoiceId = null;
+
+  invoiceForm.reset();
+  invoiceItems.replaceChildren();
+
+  const placeholder = document.createElement("p");
+  placeholder.textContent = "هنوز خدمتی اضافه نشده است.";
+  invoiceItems.appendChild(placeholder);
+
+  invoiceItemCounter = 0;
+
+  calculateInvoiceTotal();
+
+  const saveButton = $("save-invoice");
+  const cancelButton = $("cancel-invoice-edit");
+
+  if (saveButton) {
+    saveButton.textContent = "ثبت فاکتور";
+  }
+
+  if (cancelButton) {
+    cancelButton.hidden = true;
+  }
+
+  showMessage("ویرایش فاکتور لغو شد.");
+}
+
+// اتصال دکمه لغو ویرایش
+on("cancel-invoice-edit", "click", cancelInvoiceEdit);
+
+
 // حذف فاکتور
 async function removeInvoice(id, invoiceNumber) {
   const confirmed = confirm(
@@ -649,6 +682,12 @@ async function editInvoice(id) {
     if (saveButton) {
       saveButton.textContent = "ذخیره تغییرات";
     }
+
+const cancelButton = $("cancel-invoice-edit");
+
+if (cancelButton) {
+  cancelButton.hidden = false;
+}
 
     // رفتن به صفحه فاکتورها
     showPage("invoices");
@@ -864,6 +903,11 @@ on("invoice-form", "submit", async event => {
 
     invoiceItemCounter = 0;
     editingInvoiceId = null;
+const cancelButton = $("cancel-invoice-edit");
+
+if (cancelButton) {
+  cancelButton.hidden = true;
+}
 
     calculateInvoiceTotal();
 
