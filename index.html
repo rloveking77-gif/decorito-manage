@@ -297,11 +297,99 @@
 </section>
 
 
-<section id="preinvoices-view" hidden>  
 
-  <h2>پیش‌فاکتورها</h2>  
-  <p>این بخش در مراحل بعدی ساخته می‌شود.</p>  
+<section id="preinvoices-view" hidden>
+
+  <h2>مدیریت پیش‌فاکتورها</h2>
+
+  <div class="section-card">
+
+    <h3 id="preinvoice-form-title">ثبت پیش‌فاکتور جدید</h3>
+
+    <form id="preinvoice-form">
+
+      <label for="preinvoice-customer">انتخاب مشتری</label>
+      <select id="preinvoice-customer" required>
+        <option value="">انتخاب مشتری</option>
+      </select>
+
+      <label for="preinvoice-date">تاریخ پیش‌فاکتور</label>
+      <input type="date" id="preinvoice-date" required>
+
+      <label for="preinvoice-description">توضیحات</label>
+      <textarea
+        id="preinvoice-description"
+        placeholder="توضیحات و شرایط اجرای کار..."
+      ></textarea>
+
+      <h3>خدمات پیش‌فاکتور</h3>
+
+      <div id="preinvoice-items">
+        <p>هنوز خدمتی اضافه نشده است.</p>
+      </div>
+
+      <button type="button" id="add-preinvoice-item">
+        + افزودن خدمت
+      </button>
+
+      <div class="invoice-summary">
+
+        <p>
+          جمع کل:
+          <strong id="preinvoice-subtotal">۰ تومان</strong>
+        </p>
+
+        <label for="preinvoice-discount">
+          مبلغ تخفیف (تومان)
+        </label>
+
+        <input
+          type="number"
+          id="preinvoice-discount"
+          min="0"
+          value="0"
+        >
+
+        <p>
+          درصد تخفیف:
+          <strong id="preinvoice-discount-percent">۰٪</strong>
+        </p>
+
+        <p>
+          مبلغ نهایی:
+          <strong id="preinvoice-final-total">۰ تومان</strong>
+        </p>
+
+      </div>
+
+      <button type="submit" id="save-preinvoice">
+        ثبت پیش‌فاکتور
+      </button>
+
+      <button
+        type="button"
+        id="cancel-preinvoice-edit"
+        hidden
+      >
+        لغو ویرایش
+      </button>
+
+    </form>
+
+  </div>
+
+  <div class="section-card">
+
+    <h3>فهرست پیش‌فاکتورها</h3>
+
+    <div id="preinvoice-list">
+      هنوز پیش‌فاکتوری ثبت نشده است.
+    </div>
+
+  </div>
+
 </section>
+
 
 <section id="settings-view" hidden>
 
