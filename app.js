@@ -275,6 +275,153 @@ if (!invoiceItems.querySelector(".invoice-item-card")) {
     input.addEventListener("input", calculateInvoiceTotal);
   });
 
+
+function addPreinvoiceItem() {
+  if (!preinvoiceItems) return;
+
+  if (!preinvoiceItems.querySelector(".preinvoice-item-card")) {
+    preinvoiceItems.replaceChildren();
+  }
+
+  preinvoiceItemCounter++;
+
+  const card = document.createElement("div");
+  card.className = "preinvoice-item-card";
+  card.style.cssText =
+    "background:#fafbfc;border:1px solid #e8ebf0;" +
+    "border-radius:12px;padding:14px;margin-bottom:12px;";
+
+  const heading = document.createElement("div");
+  heading.style.cssText =
+    "display:flex;justify-content:space-between;" +
+    "align-items:center;margin-bottom:12px;";
+
+  const title = document.createElement("strong");
+  title.textContent = "خدمت شماره " + preinvoiceItemCounter;
+
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.textContent = "حذف";
+  removeButton.style.cssText =
+    "background:#fbe9e9;color:#b42318;border:0;" +
+    "border-radius:8px;padding:7px 12px;";
+
+  removeButton.addEventListener("click", () => {
+    card.remove();
+    calculatePreinvoiceTotal();
+  });
+
+  heading.append(title, removeButton);
+
+  const nameField = createInvoiceInput(
+    "نام خدمت",
+    "text",
+    "مثلاً نصب ماربل‌شیت"
+  );
+
+  nameField.input.className = "preinvoice-item-name";
+
+  const unitWrapper = document.createElement("div");
+  unitWrapper.style.cssText = "flex:1;min-width:110px;";
+
+  const unitLabel = document.createElement("label");
+  unitLabel.textContent = "واحد محاسبه";
+
+  const unitSelect = document.createElement("select");
+  unitSelect.className = "preinvoice-item-unit";
+  unitSelect.style.width = "100%";
+
+  [
+    ["meter", "متر"],
+    ["roll", "رول"],
+    ["count", "تعداد"],
+    ["agreed", "توافقی"]
+  ].forEach(([value, text]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = text;
+    unitSelect.appendChild(option);
+  });
+
+  unitWrapper.append(unitLabel, unitSelect);
+
+  const quantityField = createInvoiceInput(
+    "مقدار",
+    "number",
+    "مثلاً ۲۰"
+  );
+
+  quantityField.input.className = "preinvoice-item-quantity";
+  quantityField.input.value = "1";
+
+  const priceField = createInvoiceInput(
+    "قیمت هر واحد (تومان)",
+    "number",
+    "مثلاً ۵۰۰۰۰۰"
+  );
+
+  priceField.input.className = "preinvoice-item-price";
+
+  const agreedField = createInvoiceInput(
+    "مبلغ توافقی (تومان)",
+    "number",
+    "مبلغ کل خدمت"
+  );
+
+  agreedField.input.className = "preinvoice-item-agreed";
+  agreedField.wrapper.hidden = true;
+
+  const total = document.createElement("div");
+  total.style.cssText =
+    "margin-top:12px;padding-top:10px;" +
+    "border-top:1px solid #e8ebf0;font-weight:bold;";
+
+  const totalLabel = document.createElement("span");
+  totalLabel.textContent = "مبلغ خدمت: ";
+
+  const totalValue = document.createElement("strong");
+  totalValue.className = "preinvoice-item-total";
+  totalValue.textContent = formatAmount(0);
+
+  total.append(totalLabel, totalValue);
+
+  const fields = document.createElement("div");
+  fields.style.cssText =
+    "display:flex;flex-wrap:wrap;gap:10px;";
+
+  fields.append(
+    nameField.wrapper,
+    unitWrapper,
+    quantityField.wrapper,
+    priceField.wrapper,
+    agreedField.wrapper
+  );
+
+  card.append(heading, fields, total);
+  preinvoiceItems.appendChild(card);
+
+  unitSelect.addEventListener("change", () => {
+    const isAgreed = unitSelect.value === "agreed";
+
+    quantityField.wrapper.hidden = isAgreed;
+    priceField.wrapper.hidden = isAgreed;
+    agreedField.wrapper.hidden = !isAgreed;
+
+    calculatePreinvoiceTotal();
+  });
+
+  [
+    quantityField.input,
+    priceField.input,
+    agreedField.input
+  ].forEach(input => {
+    input.addEventListener("input", calculatePreinvoiceTotal);
+  });
+
+  calculatePreinvoiceTotal();
+}
+
+
   calculateInvoiceTotal();
 }
 
