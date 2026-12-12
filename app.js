@@ -799,6 +799,72 @@ editButton.addEventListener("click", () => {
 }
 
 
+async function loadPreinvoices() {
+  try {
+    const allRecords = await getAllRecords("invoices");
+
+    const preinvoices = allRecords
+      .filter(item => item.type === "preinvoice")
+      .sort((a, b) => b.id - a.id);
+
+    const list = $("preinvoice-list");
+    if (!list) return;
+
+    list.innerHTML = "";
+
+    if (preinvoices.length === 0) {
+      list.innerHTML = "<p>هنوز پیش‌فاکتوری ثبت نشده است.</p>";
+      return;
+    }
+
+    preinvoices.forEach(preinvoice => {
+      const card = document.createElement("div");
+      card.className = "invoice-card";
+
+      const title = document.createElement("h3");
+      title.textContent =
+        "پیش‌فاکتور " + (preinvoice.preinvoiceNumber || preinvoice.id);
+
+      const date = document.createElement("p");
+      date.textContent = "تاریخ: " + (preinvoice.date || "-");
+
+      const total = document.createElement("p");
+      total.textContent =
+        "مبلغ نهایی: " + formatAmount(preinvoice.finalTotal);
+
+      const customer = document.createElement("p");
+      customer.textContent =
+        "مشتری: " +
+        (preinvoice.customerSnapshot?.name || "بدون نام مشتری");
+
+      const status = document.createElement("p");
+
+      const statusLabels = {
+        pending: "در انتظار",
+        converted: "تبدیل‌شده"
+      };
+
+      status.textContent =
+        "وضعیت: " + (statusLabels[preinvoice.status] || "نامشخص");
+
+      card.append(
+        title,
+        date,
+        total,
+        customer,
+        status
+      );
+
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("خطا در بارگذاری پیش‌فاکتورها:", error);
+    showMessage("دریافت فهرست پیش‌فاکتورها ناموفق بود.");
+  }
+}
+
+
 function cancelInvoiceEdit() {
   editingInvoiceId = null;
 
@@ -1162,6 +1228,182 @@ if (cancelButton) {
 });
 
 
+on("preinvoice-form", "submit", async event => {
+  event.preventDefault();
+
+  const saveButton = $("save-preinvoice");
+
+  if (saveButton) {
+    saveButton.disabled = true;
+    saveButton.textContent = "در حال ثبت...";
+  }
+
+  try {
+    const date = preinvoiceDate.value;
+
+    if (!date) {
+      showMessage("لطفاً تاریخ پیش‌فاکتور را وارد کنید.");
+      return;
+    }
+
+    const customerId = preinvoiceCustomer.value
+      ? Number(preinvoiceCustomer.value)
+      : null;
+
+    let customerSnapshot = null;
+
+    if (customerId !== null) {
+      const customer = customers.find(
+        item => Number(item.id) === customerId
+      );
+
+      if (!customer) {
+        showMessage("مشتری انتخاب‌شده پیدا نشد.");
+        return;
+      }
+
+      customerSnapshot = {
+        name: customer.name || "",
+        phone: customer.phone || "",
+        phone2: customer.phone2 || "",
+        address: customer.address || ""
+      };
+    }
+
+    const cards = [
+      ...preinvoiceItems.querySelectorAll(".preinvoice-item-card")
+    ];
+
+    if (cards.length === 0) {
+      showMessage("حداقل یک خدمت به پیش‌فاکتور اضافه کنید.");
+      return;
+    }
+
+    const items = [];
+
+    for (const card of cards) {
+      const name = card.querySelector(".preinvoice-item-name").value.trim();
+      const unit = card.querySelector(".preinvoice-item-unit").value;
+      const quantity = Number(
+        card.querySelector(".preinvoice-item-quantity").value
+      ) || 0;
+      const price = Number(
+        card.querySelector(".preinvoice-item-price").value
+      ) || 0;
+      const agreedAmount = Number(
+        card.querySelector(".preinvoice-item-agreed").value
+      ) || 0;
+
+      if (!name) {
+        showMessage("نام تمام خدمات را وارد کنید.");
+        return;
+      }
+
+      let itemTotal = 0;
+
+      if (unit === "agreed") {
+        if (!Number.isSafeInteger(agreedAmount) || agreedAmount <= 0) {
+          showMessage("مبلغ توافقی باید عددی صحیح و بیشتر از صفر باشد.");
+          return;
+        }
+
+        itemTotal = agreedAmount;
+      } else {
+        if (
+          !Number.isFinite(quantity) ||
+          quantity <= 0 ||
+          !Number.isSafeInteger(price) ||
+          price <= 0
+        ) {
+          showMessage("مقدار و قیمت خدمات باید معتبر و بیشتر از صفر باشند.");
+          return;
+        }
+
+        itemTotal = quantity * price;
+
+        if (!Number.isSafeInteger(itemTotal) || itemTotal <= 0) {
+          showMessage("مبلغ یکی از خدمات معتبر نیست.");
+          return;
+        }
+      }
+
+      items.push({
+        name,
+        unit,
+        quantity: unit === "agreed" ? 0 : quantity,
+        price: unit === "agreed" ? 0 : price,
+        agreedAmount: unit === "agreed" ? agreedAmount : 0,
+        total: itemTotal
+      });
+    }
+
+    const subtotal = items.reduce(
+      (sum, item) => sum + item.total,
+      0
+    );
+
+    if (!Number.isSafeInteger(subtotal)) {
+      showMessage("مبلغ کل پیش‌فاکتور بیش از حد مجاز است.");
+      return;
+    }
+
+    const discount = Math.max(
+      0,
+      Math.floor(Number(preinvoiceDiscount.value) || 0)
+    );
+
+    const validDiscount = Math.min(discount, subtotal);
+    const finalTotal = subtotal - validDiscount;
+
+    const discountPercent = subtotal > 0
+      ? (validDiscount / subtotal) * 100
+      : 0;
+
+    const preinvoiceData = {
+      type: "preinvoice",
+      status: "pending",
+      customerId,
+      customerSnapshot,
+      date,
+      description: $("preinvoice-description").value.trim(),
+      items,
+      subtotal,
+      discount: validDiscount,
+      discountPercent,
+      finalTotal,
+      createdAt: new Date().toISOString()
+    };
+
+    const newId = await addRecord("invoices", preinvoiceData);
+
+    preinvoiceData.id = newId;
+    preinvoiceData.preinvoiceNumber =
+      "P-" + String(newId).padStart(5, "0");
+
+    await updateRecord("invoices", preinvoiceData);
+
+    preinvoiceForm.reset();
+    preinvoiceItems.innerHTML =
+      "<p>هنوز خدمتی اضافه نشده است.</p>";
+
+    preinvoiceItemCounter = 0;
+    editingPreinvoiceId = null;
+
+    calculatePreinvoiceTotal();
+
+    showMessage("پیش‌فاکتور با موفقیت ثبت شد.");
+
+  } catch (error) {
+    console.error("خطا در ثبت پیش‌فاکتور:", error);
+    showMessage("ثبت پیش‌فاکتور با مشکل مواجه شد.");
+  } finally {
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = "ثبت پیش‌فاکتور";
+    }
+  }
+});
+
 
 
 // ==========================================
@@ -1232,6 +1474,10 @@ document.querySelectorAll("[data-page]").forEach(button => {
 
     if (page === "invoices") {
       await loadInvoices();
+
+if (page === "preinvoices") {
+  await loadPreinvoices();
+}
     }
   });
 });
