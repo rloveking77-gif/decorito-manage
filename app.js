@@ -793,9 +793,9 @@ editButton.addEventListener("click", () => {
     });
 
   } catch (error) {
-    console.error("خطا در بارگذاری فاکتورها:", error);
-    showMessage("دریافت فهرست فاکتورها ناموفق بود.");
-  }
+  console.error("خطا در بارگذاری فاکتورها:", error);
+  showMessage("خطای دریافت فاکتورها: " + error.message);
+}
 }
 
 // انتخاب مشتری هنگام تبدیل پیش‌فاکتور
