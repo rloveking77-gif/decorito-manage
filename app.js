@@ -1709,12 +1709,34 @@ function renderInvoiceCustomerOptions() {
 }
 
 // بارگذاری مشتریان
-async function loadCustomers() {
+async function loadCustomers()
+function renderPreinvoiceCustomerOptions() {
+  const select = $("preinvoice-customer");
+  if (!select) return;
+
+  select.replaceChildren();
+
+  const defaultOption = document.createElement("option");
+  defaultOption.value = "";
+  defaultOption.textContent = "بدون انتخاب مشتری";
+  select.appendChild(defaultOption);
+
+  customers.forEach(customer => {
+    const option = document.createElement("option");
+
+    option.value = customer.id;
+    option.textContent = customer.name;
+
+    select.appendChild(option);
+  });
+}
+ {
   try {
     customers = await getAllRecords("customers");
 
     renderCustomers();
-    renderInvoiceCustomerOptions();
+renderInvoiceCustomerOptions();
+renderPreinvoiceCustomerOptions();
 
   } catch (error) {
     console.error("خطا در دریافت مشتریان:", error);
