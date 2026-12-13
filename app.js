@@ -788,7 +788,7 @@ editButton.addEventListener("click", () => {
   detailBox
 );
 
-      list.appendChild(card);
+      invoiceList.appendChild(card);
 
     });
 
