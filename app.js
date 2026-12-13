@@ -1,3 +1,4 @@
+alert("نسخه جدید app.js بارگذاری شد");
 alert("فایل app.js اجرا شد");
 "use strict";
 
