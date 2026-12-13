@@ -561,4 +561,14 @@
 <script>
 alert("فایل HTML جدید بارگذاری شد");
 </script>
+<script>
+window.addEventListener("error", function(event) {
+  alert(
+    "خطای جاوااسکریپت:\n" +
+    event.message +
+    "\nخط: " +
+    event.lineno
+  );
+});
+</script>
 <script src="./app.js"></script>
