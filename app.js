@@ -1708,8 +1708,7 @@ function renderInvoiceCustomerOptions() {
   });
 }
 
-// بارگذاری مشتریان
-async function loadCustomers()
+// نمایش گزینه‌های مشتری در پیش‌فاکتور
 function renderPreinvoiceCustomerOptions() {
   const select = $("preinvoice-customer");
   if (!select) return;
@@ -1723,20 +1722,21 @@ function renderPreinvoiceCustomerOptions() {
 
   customers.forEach(customer => {
     const option = document.createElement("option");
-
     option.value = customer.id;
-    option.textContent = customer.name;
+    option.textContent = customer.name || "بدون نام";
 
     select.appendChild(option);
   });
 }
- {
+
+// بارگذاری مشتریان
+async function loadCustomers() {
   try {
     customers = await getAllRecords("customers");
 
     renderCustomers();
-renderInvoiceCustomerOptions();
-renderPreinvoiceCustomerOptions();
+    renderInvoiceCustomerOptions();
+    renderPreinvoiceCustomerOptions();
 
   } catch (error) {
     console.error("خطا در دریافت مشتریان:", error);
