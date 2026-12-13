@@ -971,6 +971,7 @@ if (preinvoice.status !== "converted") {
 
 list.appendChild(card);
 
+    });
 
   } catch (error) {
     console.error("خطا در بارگذاری پیش‌فاکتورها:", error);
