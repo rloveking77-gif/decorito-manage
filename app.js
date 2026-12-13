@@ -812,6 +812,27 @@ async function convertPreinvoice(id) {
       return;
     }
 
+// بررسی وجود فاکتور ساخته‌شده از این پیش‌فاکتور
+const allInvoices = await getAllRecords("invoices");
+
+const existingInvoice = allInvoices.find(
+  item =>
+    item.type === "invoice" &&
+    Number(item.convertedFromPreinvoiceId) === Number(preinvoice.id)
+);
+
+if (existingInvoice) {
+  preinvoice.status = "converted";
+  preinvoice.convertedInvoiceId = existingInvoice.id;
+
+  await updateRecord("invoices", preinvoice);
+
+  showMessage("این پیش‌فاکتور قبلاً به فاکتور تبدیل شده است.");
+
+  await loadPreinvoices();
+  return;
+}
+
     if (!preinvoice.customerId) {
       showMessage("برای تبدیل، ابتدا باید مشتری پیش‌فاکتور مشخص باشد.");
       return;
