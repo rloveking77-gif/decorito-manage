@@ -958,6 +958,9 @@ if (!selectedCustomerId) {
 
     await updateRecord("invoices", invoiceData);
 
+console.log("فاکتور ساخته‌شده:", invoiceData);
+await loadInvoices();
+
     preinvoice.status = "converted";
     preinvoice.convertedInvoiceId = newId;
 
