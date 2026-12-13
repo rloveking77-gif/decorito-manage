@@ -797,6 +797,80 @@ editButton.addEventListener("click", () => {
 }
 
 
+// تبدیل پیش‌فاکتور به فاکتور قطعی
+async function convertPreinvoice(id) {
+  try {
+    const preinvoice = await getRecord("invoices", Number(id));
+
+    if (!preinvoice || preinvoice.type !== "preinvoice") {
+      showMessage("پیش‌فاکتور پیدا نشد.");
+      return;
+    }
+
+    if (preinvoice.status === "converted") {
+      showMessage("این پیش‌فاکتور قبلاً تبدیل شده است.");
+      return;
+    }
+
+    if (!preinvoice.customerId) {
+      showMessage("برای تبدیل، ابتدا باید مشتری پیش‌فاکتور مشخص باشد.");
+      return;
+    }
+
+    const customer = await getRecord(
+      "customers",
+      Number(preinvoice.customerId)
+    );
+
+    if (!customer) {
+      showMessage("اطلاعات مشتری پیدا نشد.");
+      return;
+    }
+
+    const invoiceData = {
+      type: "invoice",
+      customerId: preinvoice.customerId,
+      customerSnapshot: {
+        name: customer.name || "",
+        phone: customer.phone || "",
+        phone2: customer.phone2 || "",
+        address: customer.address || ""
+      },
+      date: preinvoice.date,
+      description: preinvoice.description || "",
+      items: preinvoice.items || [],
+      subtotal: preinvoice.subtotal || 0,
+      discount: preinvoice.discount || 0,
+      discountPercent: preinvoice.discountPercent || 0,
+      finalTotal: preinvoice.finalTotal || 0,
+      createdAt: new Date().toISOString(),
+      convertedFromPreinvoiceId: preinvoice.id
+    };
+
+    const newId = await addRecord("invoices", invoiceData);
+
+    invoiceData.id = newId;
+    invoiceData.invoiceNumber =
+      "D-" + String(newId).padStart(5, "0");
+
+    await updateRecord("invoices", invoiceData);
+
+    preinvoice.status = "converted";
+    preinvoice.convertedInvoiceId = newId;
+
+    await updateRecord("invoices", preinvoice);
+
+    showMessage("پیش‌فاکتور با موفقیت به فاکتور تبدیل شد.");
+
+    await loadPreinvoices();
+
+  } catch (error) {
+    console.error("خطا در تبدیل پیش‌فاکتور:", error);
+    showMessage("تبدیل پیش‌فاکتور ناموفق بود.");
+  }
+}
+
+
 async function loadPreinvoices() {
   try {
     const allRecords = await getAllRecords("invoices");
@@ -845,16 +919,36 @@ async function loadPreinvoices() {
       status.textContent =
         "وضعیت: " + (statusLabels[preinvoice.status] || "نامشخص");
 
-      card.append(
-        title,
-        date,
-        total,
-        customer,
-        status
-      );
+      
+if (preinvoice.status !== "converted") {
+  const convertButton = document.createElement("button");
+  convertButton.type = "button";
+  convertButton.textContent = "تبدیل به فاکتور";
 
-      list.appendChild(card);
-    });
+  convertButton.addEventListener("click", () => {
+    convertPreinvoice(preinvoice.id);
+  });
+
+  card.append(
+    title,
+    date,
+    total,
+    customer,
+    status,
+    convertButton
+  );
+} else {
+  card.append(
+    title,
+    date,
+    total,
+    customer,
+    status
+  );
+}
+
+list.appendChild(card);
+
 
   } catch (error) {
     console.error("خطا در بارگذاری پیش‌فاکتورها:", error);
