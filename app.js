@@ -798,6 +798,81 @@ editButton.addEventListener("click", () => {
   }
 }
 
+// انتخاب مشتری هنگام تبدیل پیش‌فاکتور
+async function chooseCustomerForPreinvoice() {
+  const allCustomers = await getAllRecords("customers");
+
+  if (allCustomers.length === 0) {
+    showMessage("هنوز هیچ مشتری‌ای ثبت نشده است.");
+    return null;
+  }
+
+  return new Promise(resolve => {
+    const overlay = document.createElement("div");
+
+    overlay.style.cssText =
+      "position:fixed;inset:0;background:#0008;" +
+      "z-index:9999;display:flex;align-items:center;" +
+      "justify-content:center;padding:20px;";
+
+    const box = document.createElement("div");
+
+    box.style.cssText =
+      "background:white;padding:20px;border-radius:14px;" +
+      "width:100%;max-width:400px;";
+
+    const title = document.createElement("h3");
+    title.textContent = "انتخاب مشتری برای فاکتور";
+
+    const select = document.createElement("select");
+    select.style.cssText =
+      "width:100%;padding:12px;margin:15px 0;";
+
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "";
+    defaultOption.textContent = "انتخاب مشتری";
+    select.appendChild(defaultOption);
+
+    allCustomers.forEach(customer => {
+      const option = document.createElement("option");
+      option.value = customer.id;
+      option.textContent = customer.name || "بدون نام";
+      select.appendChild(option);
+    });
+
+    const confirmButton = document.createElement("button");
+    confirmButton.textContent = "تأیید و تبدیل";
+
+    const cancelButton = document.createElement("button");
+    cancelButton.textContent = "انصراف";
+
+    confirmButton.style.cssText =
+      "padding:10px;margin:5px;background:#172033;color:white;";
+
+    cancelButton.style.cssText =
+      "padding:10px;margin:5px;";
+
+    confirmButton.addEventListener("click", () => {
+      if (!select.value) {
+        showMessage("لطفاً یک مشتری انتخاب کنید.");
+        return;
+      }
+
+      const selectedId = Number(select.value);
+      overlay.remove();
+      resolve(selectedId);
+    });
+
+    cancelButton.addEventListener("click", () => {
+      overlay.remove();
+      resolve(null);
+    });
+
+    box.append(title, select, confirmButton, cancelButton);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+  });
+}
 
 // تبدیل پیش‌فاکتور به فاکتور قطعی
 async function convertPreinvoice(id) {
@@ -835,15 +910,20 @@ if (existingInvoice) {
   return;
 }
 
-    if (!preinvoice.customerId) {
-      showMessage("برای تبدیل، ابتدا باید مشتری پیش‌فاکتور مشخص باشد.");
-      return;
-    }
+    let selectedCustomerId = preinvoice.customerId;
+
+if (!selectedCustomerId) {
+  selectedCustomerId = await chooseCustomerForPreinvoice();
+
+  if (!selectedCustomerId) {
+    return;
+  }
+}
 
     const customer = await getRecord(
-      "customers",
-      Number(preinvoice.customerId)
-    );
+  "customers",
+  Number(selectedCustomerId)
+);
 
     if (!customer) {
       showMessage("اطلاعات مشتری پیدا نشد.");
@@ -852,7 +932,7 @@ if (existingInvoice) {
 
     const invoiceData = {
       type: "invoice",
-      customerId: preinvoice.customerId,
+      customerId: selectedCustomerId,
       customerSnapshot: {
         name: customer.name || "",
         phone: customer.phone || "",
