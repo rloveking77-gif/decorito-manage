@@ -968,7 +968,8 @@ await loadInvoices();
 
     showMessage("پیش‌فاکتور با موفقیت به فاکتور تبدیل شد.");
 
-    await loadPreinvoices();
+await loadPreinvoices();
+await loadInvoices();
 
   } catch (error) {
     console.error("خطا در تبدیل پیش‌فاکتور:", error);
@@ -1640,6 +1641,8 @@ on("preinvoice-form", "submit", async event => {
     };
 
     const newId = await addRecord("invoices", preinvoiceData);
+
+console.log("اطلاعات فاکتور بعد از ذخیره:", await getRecord("invoices", newId));
 
     preinvoiceData.id = newId;
     preinvoiceData.preinvoiceNumber =
