@@ -1,4 +1,4 @@
-
+alert("فایل app.js اجرا شد");
 "use strict";
 
 
