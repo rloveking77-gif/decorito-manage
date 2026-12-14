@@ -1640,24 +1640,65 @@ on("preinvoice-form", "submit", async event => {
       createdAt: new Date().toISOString()
     };
 
-    const newId = await addRecord("invoices", preinvoiceData);
+    
+if (editingPreinvoiceId !== null) {
 
-console.log("اطلاعات فاکتور بعد از ذخیره:", await getRecord("invoices", newId));
+  // ویرایش پیش‌فاکتور قبلی
+  const existingPreinvoice = await getRecord(
+    "invoices",
+    Number(editingPreinvoiceId)
+  );
 
-    preinvoiceData.id = newId;
-    preinvoiceData.preinvoiceNumber =
-      "P-" + String(newId).padStart(5, "0");
+  if (
+    !existingPreinvoice ||
+    existingPreinvoice.type !== "preinvoice" ||
+    existingPreinvoice.status === "converted"
+  ) {
+    showMessage("این پیش‌فاکتور قابل ویرایش نیست.");
+    return;
+  }
 
-    await updateRecord("invoices", preinvoiceData);
+  const updatedPreinvoice = {
+    ...existingPreinvoice,
+    ...preinvoiceData,
+    id: existingPreinvoice.id,
+    preinvoiceNumber: existingPreinvoice.preinvoiceNumber,
+    createdAt: existingPreinvoice.createdAt
+  };
+
+  await updateRecord("invoices", updatedPreinvoice);
+
+} else {
+
+  // ثبت پیش‌فاکتور جدید
+  const newId = await addRecord("invoices", preinvoiceData);
+
+  preinvoiceData.id = newId;
+
+  preinvoiceData.preinvoiceNumber =
+    "P-" + String(newId).padStart(5, "0");
+
+  await updateRecord("invoices", preinvoiceData);
+}
+
 
     preinvoiceForm.reset();
-    preinvoiceItems.innerHTML =
-      "<p>هنوز خدمتی اضافه نشده است.</p>";
 
-    preinvoiceItemCounter = 0;
-    editingPreinvoiceId = null;
+preinvoiceItems.innerHTML =
+  "<p>هنوز خدمتی اضافه نشده است.</p>";
 
-    calculatePreinvoiceTotal();
+preinvoiceItemCounter = 0;
+editingPreinvoiceId = null;
+
+$("preinvoice-form-title").textContent =
+  "ثبت پیش‌فاکتور جدید";
+
+$("save-preinvoice").textContent =
+  "ثبت پیش‌فاکتور";
+
+$("cancel-preinvoice-edit").hidden = true;
+
+calculatePreinvoiceTotal();
 
     showMessage("پیش‌فاکتور با موفقیت ثبت شد.");
 
@@ -1673,6 +1714,119 @@ console.log("اطلاعات فاکتور بعد از ذخیره:", await getReco
 });
 
 
+async function editPreinvoice(id) {
+  try {
+    const preinvoice = await getRecord("invoices", Number(id));
+
+    if (!preinvoice || preinvoice.type !== "preinvoice") {
+      showMessage("پیش‌فاکتور موردنظر پیدا نشد.");
+      return;
+    }
+
+    if (preinvoice.status === "converted") {
+      showMessage("پیش‌فاکتور تبدیل‌شده قابل ویرایش نیست.");
+      return;
+    }
+
+    editingPreinvoiceId = preinvoice.id;
+
+    // بارگذاری اطلاعات اصلی
+    preinvoiceCustomer.value =
+      preinvoice.customerId ? String(preinvoice.customerId) : "";
+
+    preinvoiceDate.value = preinvoice.date || "";
+
+    $("preinvoice-description").value =
+      preinvoice.description || "";
+
+    preinvoiceDiscount.value = preinvoice.discount || 0;
+
+    // پاک کردن خدمات قبلی
+    preinvoiceItems.replaceChildren();
+    preinvoiceItemCounter = 0;
+
+    // بارگذاری خدمات
+    (preinvoice.items || []).forEach(item => {
+      addPreinvoiceItem();
+
+      const card = preinvoiceItems.querySelector(
+        ".preinvoice-item-card:last-child"
+      );
+
+      if (!card) return;
+
+      const unitField = card.querySelector(".preinvoice-item-unit");
+
+      unitField.value = item.unit || "meter";
+
+      unitField.dispatchEvent(
+        new Event("change", { bubbles: true })
+      );
+
+      card.querySelector(".preinvoice-item-name").value =
+        item.name || "";
+
+      card.querySelector(".preinvoice-item-quantity").value =
+        item.quantity ?? "";
+
+      card.querySelector(".preinvoice-item-price").value =
+        item.price ?? "";
+
+      card.querySelector(".preinvoice-item-agreed").value =
+        item.agreedAmount ?? "";
+    });
+
+    calculatePreinvoiceTotal();
+
+    // تغییر عنوان دکمه ذخیره
+    const saveButton = $("save-preinvoice");
+
+    if (saveButton) {
+      saveButton.textContent = "ذخیره تغییرات";
+    }
+
+    // نمایش دکمه لغو
+    const cancelButton = $("cancel-preinvoice-edit");
+
+    if (cancelButton) {
+      cancelButton.hidden = false;
+    }
+
+    showPage("preinvoices");
+
+    showMessage(
+      "پیش‌فاکتور شماره " +
+      (preinvoice.preinvoiceNumber || preinvoice.id) +
+      " برای ویرایش آماده است."
+    );
+
+  } catch (error) {
+    console.error("خطا در بارگذاری پیش‌فاکتور:", error);
+    showMessage("بارگذاری پیش‌فاکتور برای ویرایش ناموفق بود.");
+  }
+}
+
+function cancelPreinvoiceEdit() {
+  preinvoiceForm.reset();
+
+  preinvoiceItems.innerHTML =
+    "<p>هنوز خدمتی اضافه نشده است.</p>";
+
+  preinvoiceItemCounter = 0;
+  editingPreinvoiceId = null;
+
+  $("preinvoice-form-title").textContent =
+    "ثبت پیش‌فاکتور جدید";
+
+  $("save-preinvoice").textContent =
+    "ثبت پیش‌فاکتور";
+
+  $("cancel-preinvoice-edit").hidden = true;
+
+  calculatePreinvoiceTotal();
+
+  showMessage("ویرایش پیش‌فاکتور لغو شد.");
+}
 
 // ==========================================
 // 3. راه‌اندازی برنامه
