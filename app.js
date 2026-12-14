@@ -565,6 +565,8 @@ on("add-invoice-item", "click", addInvoiceItem);
 
 on("add-preinvoice-item", "click", addPreinvoiceItem);
 
+on("cancel-preinvoice-edit", "click", cancelPreinvoiceEdit);
+
 on("preinvoice-discount", "input", calculatePreinvoiceTotal);
 
 // محاسبه مجدد هنگام تغییر تخفیف
@@ -1026,36 +1028,124 @@ async function loadPreinvoices() {
       status.textContent =
         "وضعیت: " + (statusLabels[preinvoice.status] || "نامشخص");
 
-      
-if (preinvoice.status !== "converted") {
-  const convertButton = document.createElement("button");
-  convertButton.type = "button";
-  convertButton.textContent = "تبدیل به فاکتور";
+      // دکمه مشاهده جزئیات
+      const detailButton = document.createElement("button");
+      detailButton.type = "button";
+      detailButton.textContent = "مشاهده جزئیات";
 
-  convertButton.addEventListener("click", () => {
-    convertPreinvoice(preinvoice.id);
-  });
+      const detailBox = document.createElement("div");
+      detailBox.hidden = true;
 
-  card.append(
-    title,
-    date,
-    total,
-    customer,
-    status,
-    convertButton
-  );
-} else {
-  card.append(
-    title,
-    date,
-    total,
-    customer,
-    status
-  );
-}
+      detailButton.addEventListener("click", () => {
+        detailBox.hidden = !detailBox.hidden;
+        detailButton.textContent = detailBox.hidden
+          ? "مشاهده جزئیات"
+          : "بستن جزئیات";
+      });
 
-list.appendChild(card);
+      const description = document.createElement("p");
+      description.textContent =
+        "توضیحات: " + (preinvoice.description || "-");
 
+      detailBox.appendChild(description);
+
+      (preinvoice.items || []).forEach(item => {
+        const itemText = document.createElement("p");
+
+        const unitLabels = {
+          meter: "متر",
+          roll: "رول",
+          count: "عدد",
+          agreed: "توافقی"
+        };
+
+        itemText.textContent =
+          (item.name || "خدمت بدون نام") +
+          " | واحد: " + (unitLabels[item.unit] || item.unit || "-") +
+          " | مقدار: " +
+          (item.unit === "agreed" ? "-" : item.quantity) +
+          " | مبلغ: " +
+          formatAmount(
+            item.unit === "agreed"
+              ? item.agreedAmount
+              : item.price
+          ) +
+          " | جمع: " + formatAmount(item.total);
+
+        detailBox.appendChild(itemText);
+      });
+
+      const subtotal = document.createElement("p");
+      subtotal.textContent =
+        "جمع خدمات: " + formatAmount(preinvoice.subtotal);
+
+      const discount = document.createElement("p");
+      discount.textContent =
+        "تخفیف: " + formatAmount(preinvoice.discount);
+
+      const discountPercent = document.createElement("p");
+      discountPercent.textContent =
+        "درصد تخفیف: " + (preinvoice.discountPercent || 0) + "٪";
+
+      const finalTotal = document.createElement("p");
+      finalTotal.textContent =
+        "مبلغ نهایی: " + formatAmount(preinvoice.finalTotal);
+
+      detailBox.append(
+        subtotal,
+        discount,
+        discountPercent,
+        finalTotal
+      );
+
+      card.append(
+        title,
+        date,
+        total,
+        customer,
+        status,
+        detailButton,
+        detailBox
+      );
+
+      // پیش‌فاکتورهای تبدیل‌نشده
+      if (preinvoice.status !== "converted") {
+
+        const convertButton = document.createElement("button");
+        convertButton.type = "button";
+        convertButton.textContent = "تبدیل به فاکتور";
+
+        convertButton.addEventListener("click", () => {
+          convertPreinvoice(preinvoice.id);
+        });
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.textContent = "ویرایش";
+
+        editButton.addEventListener("click", () => {
+          editPreinvoice(preinvoice.id);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "حذف";
+
+        deleteButton.addEventListener("click", () => {
+          removePreinvoice(
+            preinvoice.id,
+            preinvoice.preinvoiceNumber || preinvoice.id
+          );
+        });
+
+        card.append(
+          convertButton,
+          editButton,
+          deleteButton
+        );
+      }
+
+      list.appendChild(card);
     });
 
   } catch (error) {
