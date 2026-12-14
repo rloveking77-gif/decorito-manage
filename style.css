@@ -315,3 +315,20 @@ textarea::placeholder {
   font-weight: bold;
   cursor: pointer;
 }
+
+/* Preinvoice Page */
+
+#preinvoices-view .section-card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+}
+
+#preinvoices-view .section-card h3 {
+  font-size: 16px;
+  margin: 0 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #edf0f4;
+}
