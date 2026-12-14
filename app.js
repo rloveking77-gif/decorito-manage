@@ -1798,8 +1798,11 @@ calculatePreinvoiceTotal();
   } finally {
     if (saveButton) {
       saveButton.disabled = false;
-      saveButton.textContent = "ثبت پیش‌فاکتور";
-    }
+      saveButton.textContent =
+  editingPreinvoiceId !== null
+    ? "ذخیره تغییرات"
+    : "ثبت پیش‌فاکتور";
+}
   }
 });
 
@@ -1893,6 +1896,38 @@ async function editPreinvoice(id) {
   } catch (error) {
     console.error("خطا در بارگذاری پیش‌فاکتور:", error);
     showMessage("بارگذاری پیش‌فاکتور برای ویرایش ناموفق بود.");
+  }
+}
+
+async function removePreinvoice(id, number) {
+  try {
+    const preinvoice = await getRecord("invoices", Number(id));
+
+    if (!preinvoice || preinvoice.type !== "preinvoice") {
+      showMessage("پیش‌فاکتور پیدا نشد.");
+      return;
+    }
+
+    if (preinvoice.status === "converted") {
+      showMessage("پیش‌فاکتور تبدیل‌شده قابل حذف نیست.");
+      return;
+    }
+
+    const confirmed = confirm(
+      "آیا از حذف پیش‌فاکتور شماره " + number + " مطمئن هستید؟"
+    );
+
+    if (!confirmed) return;
+
+    await deleteRecord("invoices", Number(id));
+
+    showMessage("پیش‌فاکتور با موفقیت حذف شد.");
+
+    await loadPreinvoices();
+
+  } catch (error) {
+    console.error("خطا در حذف پیش‌فاکتور:", error);
+    showMessage("حذف پیش‌فاکتور ناموفق بود.");
   }
 }
 
