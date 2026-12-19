@@ -2649,7 +2649,8 @@ if (paymentContainer) {
       amount.textContent =
         "مبلغ پرداخت: " + formatAmount(payment.amount);
 
-      const date.textContent = formatPersianDate(payment.date);
+      const date = document.createElement("p");
+date.textContent = "تاریخ پرداخت: " + formatPersianDate(payment.date);
 
       const methods = {
         cash: "نقدی",
