@@ -984,11 +984,22 @@ async function loadPreinvoices() {
   try {
     const allRecords = await getAllRecords("invoices");
 
-    const preinvoices = allRecords
-  .filter(item =>
+const oldPreinvoices = allRecords.filter(
+  item =>
     item.type === "preinvoice" &&
-    item.status !== "converted"
-  )
+    item.status === "converted"
+);
+
+const allFinalInvoices = allRecords.filter(
+  item => item.type === "invoice"
+);
+
+console.log("پیش‌فاکتورهای تبدیل‌شده قدیمی:", oldPreinvoices);
+
+console.log("فاکتورهای قطعی موجود:", allFinalInvoices);
+
+    const preinvoices = allRecords
+  .filter(item => item.type === "preinvoice")
   .sort((a, b) => b.id - a.id);
 
     const list = $("preinvoice-list");
