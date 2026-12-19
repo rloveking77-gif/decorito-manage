@@ -2061,6 +2061,11 @@ document.querySelectorAll("[data-page]").forEach(button => {
     if (page === "preinvoices") {
       await loadPreinvoices();
     }
+
+if (page === "settings") {
+  await loadPrintSettings();
+}
+
   });
 });
 
@@ -2789,6 +2794,119 @@ on("backup-database", "click", async event => {
     backupButton.textContent = "تهیه نسخه پشتیبان";
   }
 });
+
+
+// ==========================================
+// بارگذاری تنظیمات چاپ
+// ==========================================
+
+async function loadPrintSettings() {
+  try {
+    const stamp = await getRecord("settings", "stampImage");
+    const signature = await getRecord("settings", "signatureImage");
+    const address = await getRecord("settings", "storeAddress");
+
+    const stampPreview = $("stamp-preview");
+    const signaturePreview = $("signature-preview");
+    const addressInput = $("settings-store-address");
+
+    stampPreview.replaceChildren();
+    signaturePreview.replaceChildren();
+
+    if (stamp && stamp.value) {
+      const image = document.createElement("img");
+      image.src = stamp.value;
+      image.style.cssText =
+        "max-width:180px;max-height:120px;object-fit:contain;margin-top:10px;";
+      stampPreview.appendChild(image);
+    }
+
+    if (signature && signature.value) {
+      const image = document.createElement("img");
+      image.src = signature.value;
+      image.style.cssText =
+        "max-width:180px;max-height:120px;object-fit:contain;margin-top:10px;";
+      signaturePreview.appendChild(image);
+    }
+
+    if (addressInput) {
+      addressInput.value = address?.value || "";
+    }
+
+  } catch (error) {
+    console.error("خطا در بارگذاری تنظیمات چاپ:", error);
+    showMessage("بارگذاری تنظیمات چاپ ناموفق بود.");
+  }
+}
+
+
+// ==========================================
+// انتخاب و پیش‌نمایش تصاویر مهر و امضا
+// ==========================================
+
+let selectedStampImage = null;
+let selectedSignatureImage = null;
+
+function previewPrintImage(file, previewId, type) {
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    showMessage("لطفاً یک فایل تصویری انتخاب کنید.");
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    showMessage("حجم تصویر نباید بیشتر از ۲ مگابایت باشد.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    const imageData = reader.result;
+
+    if (type === "stamp") {
+      selectedStampImage = imageData;
+    } else {
+      selectedSignatureImage = imageData;
+    }
+
+    const preview = $(previewId);
+    preview.replaceChildren();
+
+    const image = document.createElement("img");
+    image.src = imageData;
+
+    image.style.cssText =
+      "max-width:180px;max-height:120px;" +
+      "object-fit:contain;margin-top:10px;";
+
+    preview.appendChild(image);
+  };
+
+  reader.onerror = () => {
+    showMessage("خواندن تصویر ناموفق بود.");
+  };
+
+  reader.readAsDataURL(file);
+}
+
+on("settings-stamp", "change", event => {
+  previewPrintImage(
+    event.target.files[0],
+    "stamp-preview",
+    "stamp"
+  );
+});
+
+on("settings-signature", "change", event => {
+  previewPrintImage(
+    event.target.files[0],
+    "signature-preview",
+    "signature"
+  );
+});
+
 
 // ==========================================
 // 8. مدیریت هزینه‌های دکوریتو
