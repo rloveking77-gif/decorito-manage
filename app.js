@@ -985,8 +985,11 @@ async function loadPreinvoices() {
     const allRecords = await getAllRecords("invoices");
 
     const preinvoices = allRecords
-      .filter(item => item.type === "preinvoice")
-      .sort((a, b) => b.id - a.id);
+  .filter(item =>
+    item.type === "preinvoice" &&
+    item.status !== "converted"
+  )
+  .sort((a, b) => b.id - a.id);
 
     const list = $("preinvoice-list");
     if (!list) return;
