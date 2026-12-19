@@ -636,7 +636,7 @@ async function loadInvoices() {
         "مشتری: " + (invoice.customerSnapshot?.name || "نامشخص");
 
       const date = document.createElement("p");
-      date.textContent = "تاریخ: " + (invoice.date || "-");
+      date.textContent = "تاریخ: " + formatPersianDate(invoice.date);
 
       const items = Array.isArray(invoice.items) ? invoice.items : [];
 
@@ -1042,7 +1042,7 @@ console.log("فاکتورهای قطعی موجود:", allFinalInvoices);
         "پیش‌فاکتور " + (preinvoice.preinvoiceNumber || preinvoice.id);
 
       const date = document.createElement("p");
-      date.textContent = "تاریخ: " + (preinvoice.date || "-");
+      date.textContent = "تاریخ: " + formatPersianDate(preinvoice.date);
 
       const total = document.createElement("p");
       total.textContent =
@@ -2649,8 +2649,7 @@ if (paymentContainer) {
       amount.textContent =
         "مبلغ پرداخت: " + formatAmount(payment.amount);
 
-      const date = document.createElement("p");
-      date.textContent = "تاریخ: " + (payment.date || "-");
+      const date.textContent = formatPersianDate(payment.date);
 
       const methods = {
         cash: "نقدی",
@@ -2858,7 +2857,7 @@ async function loadExpenses() {
         (expenseCategoryNames[expense.category] || "نامشخص");
 
       const date = document.createElement("p");
-      date.textContent = "تاریخ: " + (expense.date || "-");
+      date.textContent = formatPersianDate(expense.date);
 
       const notes = document.createElement("p");
       notes.textContent = expense.notes || "";
