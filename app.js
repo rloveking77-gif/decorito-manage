@@ -103,6 +103,27 @@ function formatAmount(amount) {
   return Number(amount || 0).toLocaleString("fa-IR") + " تومان";
 }
 
+function formatPersianDate(dateString) {
+  if (!dateString) return "-";
+
+  const parts = dateString.split("-");
+
+  if (parts.length !== 3) return dateString;
+
+  const date = new Date(
+    Number(parts[0]),
+    Number(parts[1]) - 1,
+    Number(parts[2]),
+    12
+  );
+
+  return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(date);
+}
+
 // ==========================================
 // سیستم افزودن خدمات به فاکتور
 // ==========================================
