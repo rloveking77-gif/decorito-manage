@@ -2534,7 +2534,7 @@ const paymentTotal = customerPayments.reduce(
             (invoice.invoiceNumber || invoice.id);
 
           const date = document.createElement("p");
-          date.textContent = "تاریخ: " + (invoice.date || "-");
+          date.textContent = formatPersianDate(invoice.date);
 
           const amount = document.createElement("p");
           amount.textContent =
