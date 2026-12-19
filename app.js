@@ -2907,6 +2907,55 @@ on("settings-signature", "change", event => {
   );
 });
 
+// ==========================================
+// ذخیره دائمی تنظیمات چاپ
+// ==========================================
+
+on("save-print-settings", "click", async event => {
+  const saveButton = event.currentTarget;
+
+  try {
+    saveButton.disabled = true;
+    saveButton.textContent = "در حال ذخیره...";
+
+    // ذخیره تصویر مهر، در صورت انتخاب تصویر جدید
+    if (selectedStampImage !== null) {
+      await updateRecord("settings", {
+        key: "stampImage",
+        value: selectedStampImage
+      });
+    }
+
+    // ذخیره تصویر امضا، در صورت انتخاب تصویر جدید
+    if (selectedSignatureImage !== null) {
+      await updateRecord("settings", {
+        key: "signatureImage",
+        value: selectedSignatureImage
+      });
+    }
+
+    // ذخیره آدرس فروشگاه
+    const address = $("settings-store-address").value.trim();
+
+    await updateRecord("settings", {
+      key: "storeAddress",
+      value: address
+    });
+
+    showMessage("تنظیمات چاپ با موفقیت ذخیره شد.");
+
+    // بارگذاری دوباره اطلاعات ذخیره‌شده
+    await loadPrintSettings();
+
+  } catch (error) {
+    console.error("خطا در ذخیره تنظیمات چاپ:", error);
+    showMessage("ذخیره تنظیمات چاپ ناموفق بود.");
+
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "ذخیره تنظیمات چاپ";
+  }
+});
 
 // ==========================================
 // 8. مدیریت هزینه‌های دکوریتو
