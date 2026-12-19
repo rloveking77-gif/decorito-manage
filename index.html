@@ -483,6 +483,46 @@
 </button>
 
   </div>  
+
+
+<div class="customer-form-card">
+  <h3>تنظیمات چاپ فاکتور</h3>
+
+  <p>تصاویر مهر و امضا را برای استفاده در فاکتورها بارگذاری کنید.</p>
+
+  <label for="settings-stamp">تصویر مهر فروشگاه</label>
+  <input
+    type="file"
+    id="settings-stamp"
+    accept="image/*"
+  >
+  <div id="stamp-preview"></div>
+
+  <label for="settings-signature">تصویر امضا</label>
+  <input
+    type="file"
+    id="settings-signature"
+    accept="image/*"
+  >
+  <div id="signature-preview"></div>
+
+  <hr>
+
+  <h3>اطلاعات فروشگاه</h3>
+
+  <label for="settings-store-address">آدرس فروشگاه</label>
+  <textarea
+    id="settings-store-address"
+    rows="3"
+    placeholder="آدرس فروشگاه را وارد کنید..."
+  ></textarea>
+
+  <button type="button" id="save-print-settings">
+    ذخیره تنظیمات چاپ
+  </button>
+</div>
+
+
 </section>  <section id="expenses-view" hidden>  
   <div class="page-heading">  
     <button class="back-button" data-page="dashboard">  
