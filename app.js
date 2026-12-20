@@ -824,17 +824,31 @@ editButton.addEventListener("click", () => {
         );
       });
 
+            // دکمه چاپ فاکتور
+      const printButton = document.createElement("button");
+      printButton.type = "button";
+      printButton.textContent = "چاپ فاکتور";
+
+      printButton.style.cssText =
+        "width:100%;padding:11px;border:0;border-radius:8px;" +
+        "background:#172f4f;color:white;margin-top:8px;";
+
+      printButton.addEventListener("click", () => {
+        printInvoice(invoice.id);
+      });
+
       card.append(
-  title,
-  customer,
-  date,
-  details,
-  total,
-  detailButton,
-  editButton,
-  deleteButton,
-  detailBox
-);
+        title,
+        customer,
+        date,
+        details,
+        total,
+        detailButton,
+        editButton,
+        deleteButton,
+        printButton,
+        detailBox
+      );
 
       invoiceList.appendChild(card);
 
