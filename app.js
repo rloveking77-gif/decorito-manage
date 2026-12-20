@@ -632,9 +632,6 @@ async function printInvoice(invoiceId, printWindow) {
 
 // آزمایش باز شدن پنجره چاپ
 
-
-const invoice = printData.invoice;
-
 const unitNames = {
   meter: "متر",
   roll: "رول",
