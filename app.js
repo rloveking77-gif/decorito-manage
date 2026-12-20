@@ -604,7 +604,7 @@ on("invoice-discount", "input", calculateInvoiceTotal);
 // آماده‌سازی اطلاعات فاکتور برای چاپ
 // ==========================================
 
-async function printInvoice(invoiceId) {
+async function printInvoice(invoiceId, printWindow) {
   try {
     const invoice = await getRecord(
       "invoices",
@@ -631,12 +631,6 @@ async function printInvoice(invoiceId) {
     console.log("اطلاعات کامل چاپ:", printData);
 
 // آزمایش باز شدن پنجره چاپ
-const printWindow = window.open("", "_blank");
-
-if (!printWindow) {
-  showMessage("مرورگر اجازه باز شدن پنجره چاپ را نداد.");
-  return;
-}
 
 printWindow.document.write(`
   <!DOCTYPE html>
@@ -871,8 +865,15 @@ editButton.addEventListener("click", () => {
         "background:#172f4f;color:white;margin-top:8px;";
 
       printButton.addEventListener("click", () => {
-        printInvoice(invoice.id);
-      });
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    showMessage("مرورگر اجازه باز شدن پنجره چاپ را نداد.");
+    return;
+  }
+
+  printInvoice(invoice.id, printWindow);
+});
 
       card.append(
         title,
