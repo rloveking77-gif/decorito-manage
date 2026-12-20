@@ -616,16 +616,27 @@ async function printInvoice(invoiceId) {
       return;
     }
 
-    console.log("اطلاعات فاکتور برای چاپ:", invoice);
+    // دریافت تنظیمات فروشگاه
+    const stamp = await getRecord("settings", "stampImage");
+    const signature = await getRecord("settings", "signatureImage");
+    const address = await getRecord("settings", "storeAddress");
 
-    showMessage("فاکتور برای چاپ آماده شد.");
+    const printData = {
+      invoice: invoice,
+      stamp: stamp?.value || "",
+      signature: signature?.value || "",
+      address: address?.value || ""
+    };
+
+    console.log("اطلاعات کامل چاپ:", printData);
+
+    showMessage("اطلاعات فاکتور و تنظیمات چاپ دریافت شد.");
 
   } catch (error) {
-    console.error("خطا در آماده‌سازی چاپ فاکتور:", error);
+    console.error("خطا در آماده‌سازی چاپ:", error);
     showMessage("آماده‌سازی فاکتور برای چاپ ناموفق بود.");
   }
 }
-
 async function loadInvoices() {
   const invoiceList = $("invoice-list");
   if (!invoiceList) return;
