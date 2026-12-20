@@ -761,6 +761,37 @@ printWindow.document.write(`
       -webkit-print-color-adjust: exact;
     }
   }
+
+.print-controls {
+  margin-top: 25px;
+  padding: 15px;
+  border: 1px solid #ccc;
+  background: #f7f7f7;
+}
+
+.print-controls label {
+  display: block;
+  margin: 10px 0;
+}
+
+.print-extra {
+  margin-top: 20px;
+  padding: 10px;
+  line-height: 2;
+}
+
+.print-extra img {
+  max-width: 160px;
+  max-height: 120px;
+  object-fit: contain;
+}
+
+@media print {
+  .print-controls {
+    display: none !important;
+  }
+}
+
 </style>
 </head>
 
@@ -822,14 +853,56 @@ printWindow.document.write(`
     </div>
   ` : ""}
 
+  
+  <div class="print-controls">
+    <h3>تنظیمات چاپ</h3>
+
+    <label>
+      <input
+        type="checkbox"
+        onchange="document.getElementById('print-address').hidden = !this.checked"
+      >
+      نمایش آدرس فروشگاه
+    </label>
+
+    <label>
+      <input
+        type="checkbox"
+        ${printData.stamp ? "" : "disabled"}
+        onchange="document.getElementById('print-stamp').hidden = !this.checked"
+      >
+      نمایش مهر فروشگاه
+    </label>
+
+    <label>
+      <input
+        type="checkbox"
+        ${printData.signature ? "" : "disabled"}
+        onchange="document.getElementById('print-signature').hidden = !this.checked"
+      >
+      نمایش امضا
+    </label>
+  </div>
+
+  <div id="print-address" hidden class="print-extra">
+    <strong>آدرس فروشگاه:</strong>
+    ${printData.address || ""}
+  </div>
+
+  <div id="print-stamp" hidden class="print-extra">
+    <img src="${printData.stamp}" alt="مهر فروشگاه">
+  </div>
+
+  <div id="print-signature" hidden class="print-extra">
+    <img src="${printData.signature}" alt="امضا">
+  </div>
+
   <button onclick="window.print()">چاپ فاکتور</button>
+
 
 </body>
 </html>
 `);
-
-printWindow.document.close();
-
 
 printWindow.document.close();
 
