@@ -600,6 +600,31 @@ on("invoice-discount", "input", calculateInvoiceTotal);
 
 // نمایش فهرست فاکتورهای ثبت‌شده
 
+// ==========================================
+// آماده‌سازی اطلاعات فاکتور برای چاپ
+// ==========================================
+
+async function printInvoice(invoiceId) {
+  try {
+    const invoice = await getRecord(
+      "invoices",
+      Number(invoiceId)
+    );
+
+    if (!invoice || invoice.type !== "invoice") {
+      showMessage("فاکتور موردنظر پیدا نشد.");
+      return;
+    }
+
+    console.log("اطلاعات فاکتور برای چاپ:", invoice);
+
+    showMessage("فاکتور برای چاپ آماده شد.");
+
+  } catch (error) {
+    console.error("خطا در آماده‌سازی چاپ فاکتور:", error);
+    showMessage("آماده‌سازی فاکتور برای چاپ ناموفق بود.");
+  }
+}
 
 async function loadInvoices() {
   const invoiceList = $("invoice-list");
