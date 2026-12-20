@@ -620,12 +620,14 @@ async function printInvoice(invoiceId, printWindow) {
     const stamp = await getRecord("settings", "stampImage");
     const signature = await getRecord("settings", "signatureImage");
     const address = await getRecord("settings", "storeAddress");
+    const phone = await getRecord("settings", "storePhone");
 
     const printData = {
       invoice: invoice,
       stamp: stamp?.value || "",
       signature: signature?.value || "",
       address: address?.value || ""
+      
     };
 
     console.log("اطلاعات کامل چاپ:", printData);
@@ -3138,10 +3140,12 @@ async function loadPrintSettings() {
     const stamp = await getRecord("settings", "stampImage");
     const signature = await getRecord("settings", "signatureImage");
     const address = await getRecord("settings", "storeAddress");
+    const phone = await getRecord("settings", "storePhone");
 
     const stampPreview = $("stamp-preview");
     const signaturePreview = $("signature-preview");
     const addressInput = $("settings-store-address");
+    const phoneInput = $("settings-store-phone");
 
     stampPreview.replaceChildren();
     signaturePreview.replaceChildren();
@@ -3164,6 +3168,10 @@ async function loadPrintSettings() {
 
     if (addressInput) {
       addressInput.value = address?.value || "";
+    }
+
+    if (phoneInput) {
+      phoneInput.value = phone?.value || "";
     }
 
   } catch (error) {
