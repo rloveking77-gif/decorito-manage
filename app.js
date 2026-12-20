@@ -659,63 +659,109 @@ printWindow.document.write(`
   <meta charset="UTF-8">
   <title>فاکتور دکوریتو</title>
 
-  <style>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Tahoma, sans-serif;
+    direction: rtl;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px;
+    color: #222;
+    font-size: 14px;
+    line-height: 2;
+  }
+
+  .header {
+    text-align: center;
+    border-bottom: 2px solid #222;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+  }
+
+  .header h1 {
+    font-size: 28px;
+    margin: 0;
+  }
+
+  .header h2 {
+    font-size: 17px;
+    font-weight: normal;
+    margin-top: 8px;
+  }
+
+  .info {
+    margin: 25px 0;
+    line-height: 2.5;
+    background: #f7f7f7;
+    padding: 15px;
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 25px;
+  }
+
+  th, td {
+    border: 1px solid #aaa;
+    padding: 12px 7px;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  th {
+    background: #eee;
+    font-weight: bold;
+  }
+
+  .total {
+    margin-top: 30px;
+    padding: 15px;
+    border: 1px solid #ccc;
+    line-height: 2.8;
+    font-weight: bold;
+    font-size: 15px;
+  }
+
+  .description {
+    margin-top: 25px;
+    padding: 15px;
+    border: 1px solid #ddd;
+  }
+
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  @media print {
     body {
-      font-family: Tahoma, sans-serif;
-      direction: rtl;
-      padding: 25px;
-      color: #222;
-    }
-
-    .header {
-      text-align: center;
-      border-bottom: 2px solid #222;
-      padding-bottom: 15px;
-    }
-
-    .info {
-      margin: 25px 0;
-      line-height: 2;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 20px;
-    }
-
-    th, td {
-      border: 1px solid #999;
-      padding: 10px 5px;
-      text-align: center;
+      max-width: none;
+      padding: 0;
       font-size: 12px;
     }
 
+    button {
+      display: none !important;
+    }
+
+    .info {
+      background: white;
+      border: 1px solid #ccc;
+    }
+
     th {
-      background: #eee;
+      background: #eee !important;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
     }
-
-    .total {
-      margin-top: 25px;
-      line-height: 2.5;
-      font-weight: bold;
-    }
-
-    .description {
-      margin-top: 20px;
-      line-height: 2;
-    }
-
-    @media print {
-      body {
-        padding: 10px;
-      }
-
-      button {
-        display: none;
-      }
-    }
-  </style>
+  }
+</style>
 </head>
 
 <body>
