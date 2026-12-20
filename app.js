@@ -632,21 +632,161 @@ async function printInvoice(invoiceId, printWindow) {
 
 // آزمایش باز شدن پنجره چاپ
 
+
+const invoice = printData.invoice;
+
+const unitNames = {
+  meter: "متر",
+  roll: "رول",
+  count: "تعداد",
+  agreed: "توافقی"
+};
+
+const itemsHtml = (invoice.items || []).map((item, index) => `
+  <tr>
+    <td>${index + 1}</td>
+    <td>${item.name || "-"}</td>
+    <td>${unitNames[item.unit] || item.unit || "-"}</td>
+    <td>${item.unit === "agreed" ? "-" : item.quantity}</td>
+    <td>${formatAmount(
+      item.unit === "agreed" ? item.agreedAmount : item.unitPrice
+    )}</td>
+    <td>${formatAmount(item.total)}</td>
+  </tr>
+`).join("");
+
 printWindow.document.write(`
-  <!DOCTYPE html>
-  <html lang="fa" dir="rtl">
-  <head>
-    <meta charset="UTF-8">
-    <title>آزمایش چاپ فاکتور دکوریتو</title>
-  </head>
-  <body style="font-family:Tahoma;text-align:center;padding:40px;">
-    <h2>دکوریتو</h2>
-    <h3>پنجره چاپ با موفقیت باز شد</h3>
-    <p>شماره فاکتور: ${printData.invoice.invoiceNumber || printData.invoice.id}</p>
-    <button onclick="window.print()">چاپ آزمایشی</button>
-  </body>
-  </html>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاکتور دکوریتو</title>
+
+  <style>
+    body {
+      font-family: Tahoma, sans-serif;
+      direction: rtl;
+      padding: 25px;
+      color: #222;
+    }
+
+    .header {
+      text-align: center;
+      border-bottom: 2px solid #222;
+      padding-bottom: 15px;
+    }
+
+    .info {
+      margin: 25px 0;
+      line-height: 2;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      border: 1px solid #999;
+      padding: 10px 5px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    th {
+      background: #eee;
+    }
+
+    .total {
+      margin-top: 25px;
+      line-height: 2.5;
+      font-weight: bold;
+    }
+
+    .description {
+      margin-top: 20px;
+      line-height: 2;
+    }
+
+    @media print {
+      body {
+        padding: 10px;
+      }
+
+      button {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <h1>دکوریتو</h1>
+    <h2>فاکتور فروش خدمات</h2>
+  </div>
+
+  <div class="info">
+    <strong>شماره فاکتور:</strong>
+    ${invoice.invoiceNumber || invoice.id}
+    <br>
+
+    <strong>تاریخ:</strong>
+    ${formatPersianDate(invoice.date)}
+    <br>
+
+    <strong>نام مشتری:</strong>
+    ${invoice.customerSnapshot?.name || "نامشخص"}
+    <br>
+
+    <strong>شماره تماس:</strong>
+    ${invoice.customerSnapshot?.phone || "ثبت نشده"}
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ردیف</th>
+        <th>شرح خدمات</th>
+        <th>واحد</th>
+        <th>مقدار</th>
+        <th>قیمت واحد</th>
+        <th>مبلغ کل</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      ${itemsHtml}
+    </tbody>
+  </table>
+
+  <div class="total">
+    جمع کل: ${formatAmount(invoice.subtotal)}
+    <br>
+
+    تخفیف: ${formatAmount(invoice.discount)}
+    <br>
+
+    مبلغ نهایی: ${formatAmount(invoice.finalTotal)}
+  </div>
+
+  ${invoice.description ? `
+    <div class="description">
+      <strong>توضیحات:</strong>
+      ${invoice.description}
+    </div>
+  ` : ""}
+
+  <button onclick="window.print()">چاپ فاکتور</button>
+
+</body>
+</html>
 `);
+
+printWindow.document.close();
+
 
 printWindow.document.close();
 
