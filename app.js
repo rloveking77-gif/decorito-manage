@@ -630,6 +630,32 @@ async function printInvoice(invoiceId) {
 
     console.log("اطلاعات کامل چاپ:", printData);
 
+// آزمایش باز شدن پنجره چاپ
+const printWindow = window.open("", "_blank");
+
+if (!printWindow) {
+  showMessage("مرورگر اجازه باز شدن پنجره چاپ را نداد.");
+  return;
+}
+
+printWindow.document.write(`
+  <!DOCTYPE html>
+  <html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8">
+    <title>آزمایش چاپ فاکتور دکوریتو</title>
+  </head>
+  <body style="font-family:Tahoma;text-align:center;padding:40px;">
+    <h2>دکوریتو</h2>
+    <h3>پنجره چاپ با موفقیت باز شد</h3>
+    <p>شماره فاکتور: ${printData.invoice.invoiceNumber || printData.invoice.id}</p>
+    <button onclick="window.print()">چاپ آزمایشی</button>
+  </body>
+  </html>
+`);
+
+printWindow.document.close();
+
     showMessage("اطلاعات فاکتور و تنظیمات چاپ دریافت شد.");
 
   } catch (error) {
