@@ -791,23 +791,37 @@ printWindow.document.write(`
 }
 
 #print-stamp,
+#print-stamp,
 #print-signature {
-  display: inline-flex;
   width: 180px;
   height: 140px;
   align-items: center;
   justify-content: center;
-  vertical-align: middle;
 }
 
 #print-stamp:not([hidden]),
 #print-signature:not([hidden]) {
   display: flex;
-  width: 180px;
-  height: 140px;
-  align-items: center;
+}
+
+#print-stamp img,
+#print-signature img {
+  max-width: 160px;
+  max-height: 120px;
+  object-fit: contain;
+}
+
+.print-extra.signatures-row:not([hidden]) {
+  display: flex;
   justify-content: center;
-  vertical-align: middle;
+  align-items: center;
+  gap: 50px;
+  width: 100%;
+  margin: 20px auto;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 .print-extra.signatures-row:not([hidden]) {
@@ -899,7 +913,9 @@ printWindow.document.write(`
   <label>
     <input
       type="checkbox"
-      onchange="document.getElementById('print-address').hidden = !this.checked"
+      onchange="
+        document.getElementById('print-address').hidden = !this.checked
+      "
     >
     نمایش آدرس و شماره تماس فروشگاه
   </label>
