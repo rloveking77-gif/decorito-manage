@@ -1988,49 +1988,14 @@ console.log("فاکتورهای قطعی موجود:", allFinalInvoices);
       finalTotal.textContent =
         "مبلغ نهایی: " + formatAmount(preinvoice.finalTotal);
 
-      detailBox.append(
+            detailBox.append(
         subtotal,
         discount,
         discountPercent,
         finalTotal
       );
 
-            // دکمه چاپ پیش‌فاکتور
-      const printButton = document.createElement("button");
-      printButton.type = "button";
-      printButton.textContent = "چاپ پیش‌فاکتور";
-
-      printButton.addEventListener("click", () => {
-        printPreinvoice(preinvoice.id);
-      });
-
-      card.append(
-        title,
-        date,
-        total,
-        customer,
-        status,
-        detailButton,
-        detailBox,
-        printButton
-      );
-      
-      const printButton = document.createElement("button");
-      printButton.type = "button";
-      printButton.textContent = "چاپ پیش‌فاکتور";
-
-      printButton.addEventListener("click", () => {
-        printPreinvoice(preinvoice.id);
-      });
-
-      card.append(
-        title,
-        date,
-        total,
-        customer,
-        status,
-        detailButton,
-              // دکمه چاپ پیش‌فاکتور
+      // دکمه چاپ پیش‌فاکتور
       const printButton = document.createElement("button");
       printButton.type = "button";
       printButton.textContent = "چاپ پیش‌فاکتور";
@@ -2085,7 +2050,6 @@ console.log("فاکتورهای قطعی موجود:", allFinalInvoices);
           editButton,
           deleteButton
         );
-      }
       }
 
       list.appendChild(card);
