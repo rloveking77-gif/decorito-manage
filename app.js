@@ -922,6 +922,154 @@ th {
   margin: 5px auto !important;
 }
 
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Tahoma, sans-serif;
+  direction: rtl;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 30px;
+  color: #222;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.header {
+  text-align: center;
+  border-bottom: 2px solid #222;
+  padding-bottom: 20px;
+  margin-bottom: 25px;
+}
+
+.header h1 {
+  font-size: 28px;
+  margin: 0;
+}
+
+.header h2 {
+  font-size: 17px;
+  font-weight: normal;
+  margin-top: 8px;
+}
+
+.store-header-info {
+  width: 100%;
+  margin-top: 15px;
+  padding: 10px 15px;
+  border: 1px solid #888;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: right;
+  font-size: 12px;
+  line-height: 2;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 25px;
+  margin: 20px 0;
+  padding: 15px;
+  border: 1px solid #999;
+  border-radius: 5px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 25px;
+}
+
+th, td {
+  border: 1px solid #888;
+  padding: 10px 7px;
+  text-align: center;
+  font-size: 12px;
+}
+
+th {
+  background: #eee;
+  font-weight: bold;
+}
+
+.total {
+  margin-top: 22px;
+  padding: 15px;
+  border: 1px solid #888;
+  line-height: 2.5;
+  font-weight: bold;
+}
+
+.description {
+  margin-top: 20px;
+  padding: 12px 15px;
+  border: 1px solid #aaa;
+}
+
+.print-controls {
+  margin-top: 25px;
+  padding: 15px;
+  border: 1px solid #ccc;
+  background: #f7f7f7;
+}
+
+.print-controls label {
+  display: block;
+  margin: 10px 0;
+}
+
+.print-extra {
+  margin-top: 20px;
+  padding: 10px;
+}
+
+#print-signatures-row {
+  width: 100%;
+  margin: 25px auto;
+  padding: 15px;
+  border: 1px solid #888;
+  border-radius: 10px;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+#print-signatures-row:not([hidden]) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 35px;
+}
+
+#print-signatures-row #print-stamp,
+#print-signatures-row #print-signature {
+  display: flex;
+  flex: 0 0 150px;
+  width: 150px;
+  height: 120px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+#print-signatures-row #print-stamp img,
+#print-signatures-row #print-signature img {
+  display: block !important;
+  width: 80px !important;
+  height: 60px !important;
+  max-width: 80px !important;
+  max-height: 60px !important;
+  object-fit: contain !important;
+  margin: 5px auto !important;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -953,7 +1101,6 @@ th {
     background: #fff;
   }
 }
-
 </style>
 </head>
 
