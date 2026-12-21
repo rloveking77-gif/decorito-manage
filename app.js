@@ -796,13 +796,14 @@ printWindow.document.write(`
   vertical-align: middle;
 }
 
-#print-stamp img,
-#print-signature img {
-  max-width: 160px;
-  max-height: 120px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
+#print-stamp:not([hidden]),
+#print-signature:not([hidden]) {
+  display: flex;
+  width: 180px;
+  height: 140px;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
 }
 
 .print-extra.signatures-row {
