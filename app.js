@@ -1222,24 +1222,78 @@ th {
 
 <div
 
-<div id="print-signatures-row" class="print-extra signatures-row" hidden>
-
-  <div id="print-stamp" hidden>
-    <strong>مهر فروشگاه</strong>
-    <img
-  src="${printData.stamp}"
-  alt="مهر فروشگاه"
-  style="width:80px !important; height:60px !important; max-width:80px !important; max-height:60px !important; object-fit:contain !important;"
+<div
+  id="print-signatures-row"
+  class="print-extra"
+  hidden
+  style="
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    justify-content:center !important;
+    align-items:center !important;
+    direction:ltr !important;
+    width:100% !important;
+    gap:50px !important;
+    margin:30px auto !important;
+    padding:20px !important;
+    border:1px solid #888;
+    border-radius:10px;
+  "
 >
+
+  <div
+    id="print-stamp"
+    hidden
+    style="
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:center !important;
+      justify-content:center !important;
+      width:150px !important;
+      flex:0 0 150px !important;
+      text-align:center !important;
+    "
+  >
+    <strong>مهر فروشگاه</strong>
+
+    <img
+      src="${printData.stamp}"
+      alt="مهر فروشگاه"
+      style="
+        display:block !important;
+        width:120px !important;
+        height:90px !important;
+        object-fit:contain !important;
+      "
+    >
   </div>
 
-  <div id="print-signature" hidden>
+  <div
+    id="print-signature"
+    hidden
+    style="
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:center !important;
+      justify-content:center !important;
+      width:150px !important;
+      flex:0 0 150px !important;
+      text-align:center !important;
+    "
+  >
     <strong>امضای مسئول</strong>
+
     <img
-  src="${printData.signature}"
-  alt="امضای مسئول"
-  style="width:80px !important; height:60px !important; max-width:80px !important; max-height:60px !important; object-fit:contain !important;"
->
+      src="${printData.signature}"
+      alt="امضای مسئول"
+      style="
+        display:block !important;
+        width:120px !important;
+        height:90px !important;
+        object-fit:contain !important;
+      "
+    >
   </div>
 
 </div>
