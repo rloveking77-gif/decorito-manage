@@ -790,6 +790,25 @@ body {
   margin: 5px 0 0;
 }
 
+.store-header-info {
+  width: 100%;
+  margin-top: 15px;
+  padding: 10px 15px;
+  border: 1px solid #888;
+  border-radius: 8px;
+  background: #f8f8f8;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: right;
+  font-size: 12px;
+  line-height: 2;
+}
+
+.store-header-info div {
+  padding: 2px 0;
+}
+
 .info {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -943,10 +962,24 @@ th {
 
 <body>
 
-  <div class="header">
-    <h1>دکوریتو</h1>
-    <h2>فاکتور فروش خدمات</h2>
+  
+<div class="header">
+  <h1>دکوریتو</h1>
+  <h2>فاکتور فروش خدمات</h2>
+
+  <div id="print-address" hidden class="store-header-info">
+    <div>
+      <strong>آدرس:</strong>
+      ${printData.address || "ثبت نشده"}
+    </div>
+
+    <div>
+      <strong>تلفن:</strong>
+      ${printData.phone || "ثبت نشده"}
+    </div>
   </div>
+</div>
+
 
   <div class="info">
     <strong>شماره فاکتور:</strong>
@@ -1041,18 +1074,6 @@ th {
     نمایش امضا
   </label>
 </div>
-
-
-<div id="print-address" hidden class="print-extra">
-  <div>
-    <strong>آدرس فروشگاه:</strong>
-    ${printData.address || "ثبت نشده"}
-  </div>
-
-  <div>
-    <strong>شماره تماس فروشگاه:</strong>
-    ${printData.phone || "ثبت نشده"}
-  </div>
 </div>
 
 <div
