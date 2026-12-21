@@ -680,22 +680,65 @@ printWindow.document.write(`
   }
 
   .header {
-    text-align: center;
-    border-bottom: 2px solid #222;
-    padding-bottom: 20px;
-    margin-bottom: 25px;
-  }
+  width: 100%;
+  margin-bottom: 25px;
+  padding-bottom: 18px;
+  border-bottom: 2px solid #222;
+}
 
-  .header h1 {
-    font-size: 28px;
-    margin: 0;
-  }
+.invoice-header-top {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
 
-  .header h2 {
-    font-size: 17px;
-    font-weight: normal;
-    margin-top: 8px;
-  }
+.brand-info {
+  text-align: right;
+}
+
+.brand-info h1 {
+  font-size: 32px;
+  font-weight: bold;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.brand-info p {
+  font-size: 11px;
+  margin: 5px 0 0;
+  color: #555;
+}
+
+.invoice-heading {
+  text-align: left;
+  font-size: 12px;
+  line-height: 2.2;
+}
+
+.invoice-heading h2 {
+  font-size: 17px;
+  margin: 0 0 8px;
+  font-weight: bold;
+}
+
+.invoice-heading div {
+  margin-top: 3px;
+}
+
+.store-header-info {
+  margin-top: 15px;
+  padding: 8px 12px;
+  border-top: 1px solid #aaa;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: right;
+  font-size: 11px;
+  line-height: 1.8;
+}
 
   .info {
     margin: 25px 0;
@@ -973,24 +1016,46 @@ body {
 .info {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px 25px;
+  gap: 10px 25px;
   margin: 20px 0;
   padding: 15px;
   border: 1px solid #999;
   border-radius: 5px;
 }
 
+.customer-info-title {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  font-weight: bold;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #bbb;
+  margin-bottom: 3px;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 25px;
+  margin-top: 20px;
+  border: 1px solid #777;
 }
 
 th, td {
-  border: 1px solid #888;
-  padding: 10px 7px;
+  border: 1px solid #aaa;
+  padding: 12px 8px;
   text-align: center;
   font-size: 12px;
+  line-height: 1.8;
+}
+
+td:nth-child(2) {
+  text-align: right;
+  padding-right: 12px;
+}
+
+th {
+  background: #e8e8e8;
+  font-weight: bold;
+  color: #222;
 }
 
 th {
@@ -999,11 +1064,21 @@ th {
 }
 
 .total {
-  margin-top: 22px;
-  padding: 15px;
-  border: 1px solid #888;
-  line-height: 2.5;
+  margin-top: 20px;
+  padding: 15px 18px;
+  border: 1px solid #777;
+  border-radius: 5px;
+  line-height: 2.4;
   font-weight: bold;
+  background: #f5f5f5;
+}
+
+.total strong {
+  font-size: 15px;
+}
+
+.total br:last-of-type {
+  display: none;
 }
 
 .description {
@@ -1129,8 +1204,29 @@ th {
 
   
 <div class="header">
-  <h1>دکوریتو</h1>
-  <h2>فاکتور فروش خدمات</h2>
+
+  <div class="invoice-header-top">
+
+    <div class="brand-info">
+      <h1>دکوریتو</h1>
+      <p>خدمات طراحی و اجرای دکوراسیون داخلی</p>
+    </div>
+
+    <div class="invoice-heading">
+      <h2>فاکتور فروش خدمات</h2>
+
+      <div>
+        <strong>شماره فاکتور:</strong>
+        ${invoice.invoiceNumber || invoice.id}
+      </div>
+
+      <div>
+        <strong>تاریخ صدور:</strong>
+        ${formatPersianDate(invoice.date)}
+      </div>
+    </div>
+
+  </div>
 
   <div id="print-address" hidden class="store-header-info">
     <div>
@@ -1143,25 +1239,23 @@ th {
       ${printData.phone || "ثبت نشده"}
     </div>
   </div>
+
 </div>
 
 
   <div class="info">
-    <strong>شماره فاکتور:</strong>
-    ${invoice.invoiceNumber || invoice.id}
-    <br>
+  <div class="customer-info-title">مشخصات مشتری</div>
 
-    <strong>تاریخ:</strong>
-    ${formatPersianDate(invoice.date)}
-    <br>
-
+  <div>
     <strong>نام مشتری:</strong>
     ${invoice.customerSnapshot?.name || "نامشخص"}
-    <br>
+  </div>
 
+  <div>
     <strong>شماره تماس:</strong>
     ${invoice.customerSnapshot?.phone || "ثبت نشده"}
   </div>
+</div>
 
   <table>
     <thead>
