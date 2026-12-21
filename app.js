@@ -1251,6 +1251,32 @@ th {
 
 printWindow.document.close();
 
+    setTimeout(() => {
+  const stampImg = printWindow.document.querySelector(
+    "#print-stamp img"
+  );
+
+  const signatureImg = printWindow.document.querySelector(
+    "#print-signature img"
+  );
+
+  console.log("مهر:", stampImg ? {
+    width: stampImg.getBoundingClientRect().width,
+    height: stampImg.getBoundingClientRect().height,
+    naturalWidth: stampImg.naturalWidth,
+    naturalHeight: stampImg.naturalHeight,
+    style: stampImg.getAttribute("style")
+  } : "پیدا نشد");
+
+  console.log("امضا:", signatureImg ? {
+    width: signatureImg.getBoundingClientRect().width,
+    height: signatureImg.getBoundingClientRect().height,
+    naturalWidth: signatureImg.naturalWidth,
+    naturalHeight: signatureImg.naturalHeight,
+    style: signatureImg.getAttribute("style")
+  } : "پیدا نشد");
+}, 1000);
+
     showMessage("اطلاعات فاکتور و تنظیمات چاپ دریافت شد.");
 
   } catch (error) {
