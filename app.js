@@ -880,6 +880,7 @@ th {
 }
 
 
+
 #print-signatures-row {
   width: 100%;
   margin: 25px auto;
@@ -893,44 +894,32 @@ th {
 #print-signatures-row:not([hidden]) {
   display: flex !important;
   flex-direction: row !important;
-  justify-content: center;
-  align-items: center;
+  flex-wrap: nowrap !important;
+  justify-content: center !important;
+  align-items: center !important;
   gap: 35px;
 }
 
-#print-stamp,
-#print-signature {
-  width: 180px;
-  height: 130px;
+#print-signatures-row #print-stamp,
+#print-signatures-row #print-signature {
   display: flex;
+  flex: 0 0 150px;
+  width: 150px;
+  height: 120px;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  flex-shrink: 0;
 }
 
-#print-stamp img,
-#print-signature img {
+#print-signatures-row #print-stamp img,
+#print-signatures-row #print-signature img {
   display: block !important;
   width: 120px !important;
   height: 90px !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
   max-width: 120px !important;
   max-height: 90px !important;
   object-fit: contain !important;
   margin: 5px auto !important;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-
-.print-extra img {
-  max-width: 160px;
-  max-height: 120px;
-  object-fit: contain;
 }
 
 [hidden] {
@@ -1104,16 +1093,6 @@ th {
     >
   </div>
 
-</div>
-
-
-  <div id="print-signature" hidden>
-    <img
-      src="${printData.signature}"
-      alt="امضا"
-      style="width:150px;height:100px;max-width:150px;max-height:100px;object-fit:contain;"
-    >
-  </div>
 </div>
 
   <button onclick="window.print()">چاپ فاکتور</button>
