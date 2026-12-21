@@ -886,36 +886,44 @@ printWindow.document.write(`
 
   
   <div class="print-controls">
-    <h3>تنظیمات چاپ</h3>
+  <h3>تنظیمات چاپ</h3>
 
-    <label>
-      <input
-        type="checkbox"
-        onchange="document.getElementById('print-address').hidden = !this.checked"
-      >
-      نمایش آدرس فروشگاه
-    </label>
+  <label>
+    <input
+      type="checkbox"
+      onchange="document.getElementById('print-address').hidden = !this.checked"
+    >
+    نمایش آدرس و شماره تماس فروشگاه
+  </label>
 
-    <label>
-      <input
-        type="checkbox"
-        ${printData.stamp ? "" : "disabled"}
-        onchange="document.getElementById('print-stamp').hidden = !this.checked"
-      >
-      نمایش مهر فروشگاه
-    </label>
+  <label>
+    <input
+      type="checkbox"
+      ${printData.stamp ? "" : "disabled"}
+      onchange="
+        document.getElementById('print-stamp').hidden = !this.checked;
+        document.getElementById('print-signatures-row').hidden =
+          !document.querySelector('#print-stamp:not([hidden]), #print-signature:not([hidden])');
+      "
+    >
+    نمایش مهر فروشگاه
+  </label>
 
-    <label>
-      <input
-        type="checkbox"
-        ${printData.signature ? "" : "disabled"}
-        onchange="document.getElementById('print-signature').hidden = !this.checked"
-      >
-      نمایش امضا
-    </label>
-  </div>
+  <label>
+    <input
+      type="checkbox"
+      ${printData.signature ? "" : "disabled"}
+      onchange="
+        document.getElementById('print-signature').hidden = !this.checked;
+        document.getElementById('print-signatures-row').hidden =
+          !document.querySelector('#print-stamp:not([hidden]), #print-signature:not([hidden])');
+      "
+    >
+    نمایش امضا
+  </label>
+</div>
 
-  <div id="print-address" hidden class="print-extra">
+<div id="print-address" hidden class="print-extra">
   <div>
     <strong>آدرس فروشگاه:</strong>
     ${printData.address || "ثبت نشده"}
@@ -928,12 +936,13 @@ printWindow.document.write(`
 </div>
 
   <div class="print-extra signatures-row">
+<div id="print-signatures-row" class="print-extra signatures-row" hidden>
 
-  <div id="print-stamp" hidden>
+  <div id="print-stamp">
     <img src="${printData.stamp}" alt="مهر فروشگاه">
   </div>
 
-  <div id="print-signature" hidden>
+  <div id="print-signature">
     <img src="${printData.signature}" alt="امضا">
   </div>
 
