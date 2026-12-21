@@ -3350,7 +3350,7 @@ on("save-print-settings", "click", async event => {
 
   } catch (error) {
     console.error("خطا در ذخیره تنظیمات چاپ:", error);
-    showMessage("ذخیره تنظیمات چاپ ناموفق بود.");
+    showMessage("خطا: " + error.message);
 
   } finally {
     saveButton.disabled = false;
