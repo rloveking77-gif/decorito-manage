@@ -661,13 +661,6 @@ printWindow.document.write(`
 <head>
   <meta charset="UTF-8">
   <title>فاکتور دکوریتو</title>
-[hidden] {
-  display: none !important;
-}
-
-[hidden] {
-  display: none !important;
-}
 
 <style>
   * {
@@ -961,12 +954,17 @@ printWindow.document.write(`
   </div>
 </div>
 
-  <div class="print-extra signatures-row">
-<div id="print-signatures-row" class="print-extra signatures-row" hidden>
+  <div id="print-signatures-row" class="print-extra signatures-row" hidden>
 
-  <div id="print-stamp">
+  <div id="print-stamp" hidden>
     <img src="${printData.stamp}" alt="مهر فروشگاه">
   </div>
+
+  <div id="print-signature" hidden>
+    <img src="${printData.signature}" alt="امضا">
+  </div>
+
+</div>
 
   <div id="print-signature">
     <img src="${printData.signature}" alt="امضا">
