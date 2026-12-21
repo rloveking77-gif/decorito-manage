@@ -911,7 +911,8 @@ printWindow.document.write(`
       onchange="
         document.getElementById('print-stamp').hidden = !this.checked;
         document.getElementById('print-signatures-row').hidden =
-          !document.querySelector('#print-stamp:not([hidden]), #print-signature:not([hidden])');
+          document.getElementById('print-stamp').hidden &&
+          document.getElementById('print-signature').hidden;
       "
     >
     نمایش مهر فروشگاه
@@ -924,7 +925,8 @@ printWindow.document.write(`
       onchange="
         document.getElementById('print-signature').hidden = !this.checked;
         document.getElementById('print-signatures-row').hidden =
-          !document.querySelector('#print-stamp:not([hidden]), #print-signature:not([hidden])');
+          document.getElementById('print-stamp').hidden &&
+          document.getElementById('print-signature').hidden;
       "
     >
     نمایش امضا
