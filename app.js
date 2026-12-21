@@ -1038,12 +1038,20 @@ th {
   <div id="print-signatures-row" class="print-extra signatures-row" hidden>
 
   <div id="print-stamp" hidden>
-    <img src="${printData.stamp}" alt="مهر فروشگاه">
-  </div>
+    <img
+      src="${printData.stamp}"
+      alt="مهر فروشگاه"
+      style="width:120px;height:100px;max-width:120px;max-height:100px;object-fit:contain;"
+    >
+</div>
 
-  <div id="print-signature" hidden>
-    <img src="${printData.signature}" alt="امضا">
-  </div>
+<div id="print-signature" hidden>
+    <img
+      src="${printData.signature}"
+      alt="امضا"
+      style="width:150px;height:100px;max-width:150px;max-height:100px;object-fit:contain;"
+    >
+</div>
 
 </div>
 
