@@ -664,7 +664,8 @@ printWindow.document.write(`
 
 <style>
   * {
-    box-sizing: border-box;
+  ;;
+    font-size: 15px;  box-sizing: border-box;
   }
 
   body {
@@ -698,7 +699,7 @@ printWindow.document.write(`
 
   .info {
     margin: 25px 0;
-    line-height: 2.5;
+    line-height: 2.5
     background: #f7f7f7;
     padding: 15px;
     border-radius: 8px;
@@ -727,8 +728,7 @@ printWindow.document.write(`
     padding: 15px;
     border: 1px solid #ccc;
     line-height: 2.8;
-    font-weight: bold;
-    font-size: 15px;
+    font-weight: bold
   }
 
   .description {
@@ -753,17 +753,93 @@ printWindow.document.write(`
       display: none !important;
     }
 
-    .info {
-      background: white;
-      border: 1px solid #ccc;
-    }
 
-    th {
-      background: #eee !important;
-      print-color-adjust: exact;
-      -webkit-print-color-adjust: exact;
-    }
-  }
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Tahoma, sans-serif;
+  direction: rtl;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 35px;
+  color: #111;
+  background: #fff;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.header {
+  text-align: center;
+  padding: 0 0 18px;
+  margin-bottom: 25px;
+  border-bottom: 2px solid #111;
+}
+
+.header h1 {
+  font-size: 30px;
+  font-weight: bold;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.header h2 {
+  font-size: 15px;
+  font-weight: normal;
+  margin: 5px 0 0;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 25px;
+  margin: 20px 0;
+  padding: 15px 18px;
+  border: 1px solid #999;
+  border-radius: 5px;
+  line-height: 2.2;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 25px;
+}
+
+th,
+td {
+  border: 1px solid #888;
+  padding: 10px 7px;
+  text-align: center;
+  font-size: 12px;
+}
+
+th {
+  background: #eee;
+  color: #111;
+  font-weight: bold;
+}
+
+.total {
+  margin-top: 22px;
+  padding: 15px 18px;
+  border: 1px solid #888;
+  border-radius: 5px;
+  line-height: 2.5;
+  font-size: 13px;
+}
+
+.total br:last-child {
+  display: none;
+}
+
+.description {
+  margin-top: 20px;
+  padding: 12px 15px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+}
 
 .print-controls {
   margin-top: 25px;
@@ -784,7 +860,6 @@ printWindow.document.write(`
 }
 
 #print-stamp,
-#print-stamp,
 #print-signature {
   width: 180px;
   height: 140px;
@@ -795,26 +870,6 @@ printWindow.document.write(`
 #print-stamp:not([hidden]),
 #print-signature:not([hidden]) {
   display: flex;
-}
-
-#print-stamp img,
-#print-signature img {
-  max-width: 160px;
-  max-height: 120px;
-  object-fit: contain;
-}
-
-.print-extra.signatures-row:not([hidden]) {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 50px;
-  width: 100%;
-  margin: 20px auto;
-}
-
-[hidden] {
-  display: none !important;
 }
 
 .print-extra.signatures-row:not([hidden]) {
@@ -832,9 +887,35 @@ printWindow.document.write(`
   object-fit: contain;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
 @media print {
+  body {
+    max-width: none;
+    padding: 0;
+    font-size: 12px;
+  }
+
+  button,
   .print-controls {
     display: none !important;
+  }
+
+  th {
+    background: #eee !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .info {
+    background: #fff;
   }
 }
 
