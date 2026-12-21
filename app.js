@@ -1272,6 +1272,75 @@ th {
       flex:0 0 150px !important;
       text-align:center !important;
     "
+
+<div class="print-controls">
+  <h3>تنظیمات چاپ</h3>
+
+  <label>
+    <input
+      type="checkbox"
+      onchange="
+        document.getElementById('print-address').hidden = !this.checked
+      "
+    >
+    نمایش آدرس و شماره تماس فروشگاه
+  </label>
+
+  <label>
+    <input
+      type="checkbox"
+      ${printData.stamp ? "" : "disabled"}
+      onchange="
+        document.getElementById('print-stamp').hidden = !this.checked;
+      "
+    >
+    نمایش مهر فروشگاه
+  </label>
+
+  <label>
+    <input
+      type="checkbox"
+      ${printData.signature ? "" : "disabled"}
+      onchange="
+        document.getElementById('print-signature').hidden = !this.checked;
+      "
+    >
+    نمایش امضا
+  </label>
+</div>
+
+<div
+  id="print-signatures-row"
+  class="print-extra"
+  style="
+    display:flex;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    justify-content:center !important;
+    align-items:center !important;
+    direction:ltr !important;
+    width:100% !important;
+    gap:50px !important;
+    margin:30px auto !important;
+    padding:20px !important;
+    border:1px solid #888;
+    border-radius:10px;
+    min-height:130px;
+  "
+>
+
+  <div
+    id="print-stamp"
+    hidden
+    style="
+      display:flex;
+      flex-direction:column !important;
+      align-items:center !important;
+      justify-content:center !important;
+      width:150px !important;
+      flex:0 0 150px !important;
+      text-align:center !important;
+    "
   >
     <strong>مهر فروشگاه</strong>
 
