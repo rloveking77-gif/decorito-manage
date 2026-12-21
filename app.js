@@ -623,10 +623,11 @@ async function printInvoice(invoiceId, printWindow) {
     const phone = await getRecord("settings", "storePhone");
 
     const printData = {
-      invoice: invoice,
-      stamp: stamp?.value || "",
-      signature: signature?.value || "",
-      address: address?.value || ""
+  invoice: invoice,
+  stamp: stamp?.value || "",
+  signature: signature?.value || "",
+  address: address?.value || "",
+  phone: phone?.value || ""
       
     };
 
@@ -782,6 +783,34 @@ printWindow.document.write(`
   line-height: 2;
 }
 
+#print-stamp,
+#print-signature {
+  display: inline-flex;
+  width: 180px;
+  height: 140px;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+#print-stamp img,
+#print-signature img {
+  max-width: 160px;
+  max-height: 120px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.print-extra.signatures-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 50px;
+  width: 100%;
+  margin: 20px auto;
+}
+
 .print-extra img {
   max-width: 160px;
   max-height: 120px;
@@ -887,17 +916,28 @@ printWindow.document.write(`
   </div>
 
   <div id="print-address" hidden class="print-extra">
+  <div>
     <strong>آدرس فروشگاه:</strong>
-    ${printData.address || ""}
+    ${printData.address || "ثبت نشده"}
   </div>
 
-  <div id="print-stamp" hidden class="print-extra">
+  <div>
+    <strong>شماره تماس فروشگاه:</strong>
+    ${printData.phone || "ثبت نشده"}
+  </div>
+</div>
+
+  <div class="print-extra signatures-row">
+
+  <div id="print-stamp" hidden>
     <img src="${printData.stamp}" alt="مهر فروشگاه">
   </div>
 
-  <div id="print-signature" hidden class="print-extra">
+  <div id="print-signature" hidden>
     <img src="${printData.signature}" alt="امضا">
   </div>
+
+</div>
 
   <button onclick="window.print()">چاپ فاکتور</button>
 
@@ -3277,6 +3317,11 @@ on("save-print-settings", "click", async event => {
 
     // ذخیره آدرس فروشگاه
     const address = $("settings-store-address").value.trim();
+
+await updateRecord("settings", {
+  key: "storePhone",
+  value: phone
+});
 
     await updateRecord("settings", {
       key: "storeAddress",
