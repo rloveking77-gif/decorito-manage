@@ -665,6 +665,10 @@ printWindow.document.write(`
   display: none !important;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 <style>
   * {
     box-sizing: border-box;
@@ -806,7 +810,7 @@ printWindow.document.write(`
   vertical-align: middle;
 }
 
-.print-extra.signatures-row {
+.print-extra.signatures-row:not([hidden]) {
   display: flex;
   justify-content: center;
   align-items: center;
