@@ -1101,6 +1101,27 @@ th {
     background: #fff;
   }
 }
+
+#print-signatures-row {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: 120px !important;
+}
+
+#print-stamp[hidden],
+#print-signature[hidden] {
+  display: none !important;
+}
+
+@media print {
+  #print-signatures-row {
+    display: flex !important;
+  }
+}
+
 </style>
 </head>
 
@@ -1210,9 +1231,6 @@ th {
       ${printData.signature ? "" : "disabled"}
       onchange="
         document.getElementById('print-signature').hidden = !this.checked;
-        document.getElementById('print-signatures-row').hidden =
-          document.getElementById('print-stamp').hidden &&
-          document.getElementById('print-signature').hidden;
       "
     >
     نمایش امضا
@@ -1225,7 +1243,7 @@ th {
 <div
   id="print-signatures-row"
   class="print-extra"
-  hidden
+  
   style="
     display:flex;
     flex-direction:row !important;
