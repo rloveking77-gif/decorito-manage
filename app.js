@@ -911,12 +911,15 @@ th {
 
 #print-stamp img,
 #print-signature img {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 130px;
-  max-height: 90px;
-  object-fit: contain;
+  display: block !important;
+  width: 120px !important;
+  height: 90px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 120px !important;
+  max-height: 90px !important;
+  object-fit: contain !important;
+  margin: 5px auto !important;
 }
 
 [hidden] {
