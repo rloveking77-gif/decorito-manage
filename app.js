@@ -623,691 +623,369 @@ async function printInvoice(invoiceId, printWindow) {
     const phone = await getRecord("settings", "storePhone");
 
     const printData = {
-  invoice: invoice,
-  stamp: stamp?.value || "",
-  signature: signature?.value || "",
-  address: address?.value || "",
-  phone: phone?.value || ""
-      
+      invoice: invoice,
+      stamp: stamp?.value || "",
+      signature: signature?.value || "",
+      address: address?.value || "",
+      phone: phone?.value || ""
     };
 
     console.log("اطلاعات کامل چاپ:", printData);
 
-// آزمایش باز شدن پنجره چاپ
+    const unitNames = {
+      meter: "متر",
+      roll: "رول",
+      count: "تعداد",
+      agreed: "توافقی"
+    };
 
-const unitNames = {
-  meter: "متر",
-  roll: "رول",
-  count: "تعداد",
-  agreed: "توافقی"
-};
+    const itemsHtml = (invoice.items || []).map((item, index) => `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${item.name || "-"}</td>
+        <td>${unitNames[item.unit] || item.unit || "-"}</td>
+        <td>${item.unit === "agreed" ? "-" : item.quantity}</td>
+        <td>${formatAmount(
+          item.unit === "agreed" ? item.agreedAmount : item.unitPrice
+        )}</td>
+        <td>${formatAmount(item.total)}</td>
+      </tr>
+    `).join("");
 
-const itemsHtml = (invoice.items || []).map((item, index) => `
-  <tr>
-    <td>${index + 1}</td>
-    <td>${item.name || "-"}</td>
-    <td>${unitNames[item.unit] || item.unit || "-"}</td>
-    <td>${item.unit === "agreed" ? "-" : item.quantity}</td>
-    <td>${formatAmount(
-      item.unit === "agreed" ? item.agreedAmount : item.unitPrice
-    )}</td>
-    <td>${formatAmount(item.total)}</td>
-  </tr>
-`).join("");
-
-printWindow.document.write(`
+    printWindow.document.write(`
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <title>فاکتور دکوریتو</title>
 
-<style>
-  * {
-  ;;
-    font-size: 15px;  box-sizing: border-box;
-  }
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-  body {
-    font-family: Tahoma, sans-serif;
-    direction: rtl;
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 30px;
-    color: #222;
-    font-size: 14px;
-    line-height: 2;
-  }
-
-  .header {
-  width: 100%;
-  margin-bottom: 25px;
-  padding-bottom: 18px;
-  border-bottom: 2px solid #222;
-}
-
-.invoice-header-top {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  width: 100%;
-}
-
-.brand-info {
-  text-align: right;
-}
-
-.brand-info h1 {
-  font-size: 32px;
-  font-weight: bold;
-  margin: 0;
-  letter-spacing: 1px;
-}
-
-.brand-info p {
-  font-size: 11px;
-  margin: 5px 0 0;
-  color: #555;
-}
-
-.invoice-heading {
-  text-align: left;
-  font-size: 12px;
-  line-height: 2.2;
-}
-
-.invoice-heading h2 {
-  font-size: 17px;
-  margin: 0 0 8px;
-  font-weight: bold;
-}
-
-.invoice-heading div {
-  margin-top: 3px;
-}
-
-.store-header-info {
-  margin-top: 15px;
-  padding: 8px 12px;
-  border-top: 1px solid #aaa;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: right;
-  font-size: 11px;
-  line-height: 1.8;
-}
-
-  .info {
-    margin: 25px 0;
-    line-height: 2.5
-    background: #f7f7f7;
-    padding: 15px;
-    border-radius: 8px;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 25px;
-  }
-
-  th, td {
-    border: 1px solid #aaa;
-    padding: 12px 7px;
-    text-align: center;
-    font-size: 13px;
-  }
-
-  th {
-    background: #eee;
-    font-weight: bold;
-  }
-
-  .total {
-    margin-top: 30px;
-    padding: 15px;
-    border: 1px solid #ccc;
-    line-height: 2.8;
-    font-weight: bold
-  }
-
-  .description {
-    margin-top: 25px;
-    padding: 15px;
-    border: 1px solid #ddd;
-  }
-
-  @page {
-    size: A4;
-    margin: 15mm;
-  }
-
-  @media print {
     body {
-      max-width: none;
-      padding: 0;
+      font-family: Tahoma, sans-serif;
+      direction: rtl;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px;
+      color: #222;
+      font-size: 13px;
+      line-height: 2;
+    }
+
+    .header {
+      width: 100%;
+      margin-bottom: 25px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid #222;
+    }
+
+    .invoice-header-top {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .brand-info {
+      text-align: right;
+    }
+
+    .brand-info h1 {
+      font-size: 32px;
+      font-weight: bold;
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    .brand-info p {
+      font-size: 11px;
+      margin: 5px 0 0;
+      color: #555;
+    }
+
+    .invoice-heading {
+      text-align: left;
+      font-size: 12px;
+      line-height: 2.2;
+    }
+
+    .invoice-heading h2 {
+      font-size: 17px;
+      margin: 0 0 8px;
+      font-weight: bold;
+    }
+
+    .invoice-heading div {
+      margin-top: 3px;
+    }
+
+    .store-header-info {
+      margin-top: 15px;
+      padding: 8px 12px;
+      border-top: 1px solid #aaa;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: right;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 25px;
+      margin: 20px 0;
+      padding: 15px;
+      border: 1px solid #999;
+      border-radius: 5px;
+    }
+
+    .customer-info-title {
+      grid-column: 1 / -1;
+      font-size: 13px;
+      font-weight: bold;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #bbb;
+      margin-bottom: 3px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      border: 1px solid #777;
+    }
+
+    th,
+    td {
+      border: 1px solid #aaa;
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    td:nth-child(2) {
+      text-align: right;
+      padding-right: 12px;
+    }
+
+    th {
+      background: #e8e8e8;
+      font-weight: bold;
+      color: #222;
+    }
+
+    .total {
+      margin-top: 20px;
+      padding: 15px 18px;
+      border: 1px solid #777;
+      border-radius: 5px;
+      background: #f5f5f5;
+      font-weight: bold;
+      line-height: 2.2;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
       font-size: 12px;
     }
 
-    button {
+    .final-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding: 12px 0 0;
+      border-top: 2px solid #333;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .description {
+      margin-top: 20px;
+      padding: 12px 15px;
+      border: 1px solid #999;
+      border-radius: 5px;
+      font-size: 12px;
+      line-height: 2;
+      background: #fafafa;
+    }
+
+    .description strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .print-controls {
+      margin-top: 25px;
+      padding: 15px;
+      border: 1px solid #ccc;
+      background: #f7f7f7;
+    }
+
+    .print-controls label {
+      display: block;
+      margin: 10px 0;
+    }
+
+    #print-signatures-row {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: center;
+      direction: ltr;
+      gap: 50px;
+      width: 100%;
+      min-height: 130px;
+      margin: 30px auto;
+      padding: 20px;
+      border: 1px solid #888;
+      border-radius: 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    #print-stamp:not([hidden]),
+    #print-signature:not([hidden]) {
+      display: flex;
+      flex: 0 0 150px;
+      width: 150px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    #print-stamp img,
+    #print-signature img {
+      display: block;
+      width: 120px;
+      height: 90px;
+      max-width: 120px;
+      max-height: 90px;
+      object-fit: contain;
+      margin: 5px auto;
+    }
+
+    [hidden] {
       display: none !important;
     }
 
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  font-family: Tahoma, sans-serif;
-  direction: rtl;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 35px;
-  color: #111;
-  background: #fff;
-  font-size: 13px;
-  line-height: 2;
-}
-
-.header {
-  text-align: center;
-  padding: 0 0 18px;
-  margin-bottom: 25px;
-  border-bottom: 2px solid #111;
-}
-
-.header h1 {
-  font-size: 30px;
-  font-weight: bold;
-  margin: 0;
-  letter-spacing: 1px;
-}
-
-.header h2 {
-  font-size: 15px;
-  font-weight: normal;
-  margin: 5px 0 0;
-}
-
-.store-header-info {
-  width: 100%;
-  margin-top: 15px;
-  padding: 10px 15px;
-  border: 1px solid #888;
-  border-radius: 8px;
-  background: #f8f8f8;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  text-align: right;
-  font-size: 12px;
-  line-height: 2;
-}
-
-.store-header-info div {
-  padding: 2px 0;
-}
-
-.info {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 25px;
-  margin: 20px 0;
-  padding: 15px 18px;
-  border: 1px solid #999;
-  border-radius: 5px;
-  line-height: 2.2;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 25px;
-}
-
-th,
-td {
-  border: 1px solid #888;
-  padding: 10px 7px;
-  text-align: center;
-  font-size: 12px;
-}
-
-th {
-  background: #eee;
-  color: #111;
-  font-weight: bold;
-}
-
-.total {
-  margin-top: 22px;
-  padding: 15px 18px;
-  border: 1px solid #888;
-  border-radius: 5px;
-  line-height: 2.5;
-  font-size: 13px;
-}
-
-.total br:last-child {
-  display: none;
-}
-
-.description {
-  margin-top: 20px;
-  padding: 12px 15px;
-  border: 1px solid #aaa;
-  border-radius: 5px;
-}
-
-.print-controls {
-  margin-top: 25px;
-  padding: 15px;
-  border: 1px solid #ccc;
-  background: #f7f7f7;
-}
-
-.print-controls label {
-  display: block;
-  margin: 10px 0;
-}
-
-
-.print-extra {
-  margin-top: 20px;
-  padding: 10px;
-  line-height: 2;
-}
-
-
-
-#print-signatures-row {
-  width: 100%;
-  margin: 25px auto;
-  padding: 15px;
-  border: 1px solid #888;
-  border-radius: 10px;
-  page-break-inside: avoid;
-  break-inside: avoid;
-}
-
-#print-signatures-row:not([hidden]) {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  justify-content: center !important;
-  align-items: center !important;
-  gap: 35px;
-}
-
-#print-signatures-row #print-stamp,
-#print-signatures-row #print-signature {
-  display: flex;
-  flex: 0 0 150px;
-  width: 150px;
-  height: 120px;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-#print-signatures-row #print-stamp img,
-#print-signatures-row #print-signature img {
-  display: block !important;
-  width: 120px !important;
-  height: 90px !important;
-  max-width: 120px !important;
-  max-height: 90px !important;
-  object-fit: contain !important;
-  margin: 5px auto !important;
-}
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  font-family: Tahoma, sans-serif;
-  direction: rtl;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 30px;
-  color: #222;
-  font-size: 13px;
-  line-height: 2;
-}
-
-.header {
-  text-align: center;
-  border-bottom: 2px solid #222;
-  padding-bottom: 20px;
-  margin-bottom: 25px;
-}
-
-.header h1 {
-  font-size: 28px;
-  margin: 0;
-}
-
-.header h2 {
-  font-size: 17px;
-  font-weight: normal;
-  margin-top: 8px;
-}
-
-.store-header-info {
-  width: 100%;
-  margin-top: 15px;
-  padding: 10px 15px;
-  border: 1px solid #888;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  text-align: right;
-  font-size: 12px;
-  line-height: 2;
-}
-
-.info {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 25px;
-  margin: 20px 0;
-  padding: 15px;
-  border: 1px solid #999;
-  border-radius: 5px;
-}
-
-.customer-info-title {
-  grid-column: 1 / -1;
-  font-size: 13px;
-  font-weight: bold;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #bbb;
-  margin-bottom: 3px;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
-  border: 1px solid #777;
-}
-
-th, td {
-  border: 1px solid #aaa;
-  padding: 12px 8px;
-  text-align: center;
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-td:nth-child(2) {
-  text-align: right;
-  padding-right: 12px;
-}
-
-th {
-  background: #e8e8e8;
-  font-weight: bold;
-  color: #222;
-}
-
-th {
-  background: #eee;
-  font-weight: bold;
-}
-
-.total {
-  margin-top: 20px;
-  padding: 15px 18px;
-  border: 1px solid #777;
-  border-radius: 5px;
-  background: #f5f5f5;
-  font-weight: bold;
-  line-height: 2.2;
-}
-
-.total-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 5px 0;
-  font-size: 12px;
-}
-
-.final-total-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 10px;
-  padding: 12px 0 0;
-  border-top: 2px solid #333;
-  font-size: 16px;
-  font-weight: bold;
-}
-
-.total strong {
-  font-size: 15px;
-}
-
-.total br:last-of-type {
-  display: none;
-}
-
-.description {
-  margin-top: 20px;
-  padding: 12px 15px;
-  border: 1px solid #999;
-  border-radius: 5px;
-  font-size: 12px;
-  line-height: 2;
-  background: #fafafa;
-}
-
-.description strong {
-  display: block;
-  margin-bottom: 5px;
-  font-size: 13px;
-}
-
-.print-controls {
-  margin-top: 25px;
-  padding: 15px;
-  border: 1px solid #ccc;
-  background: #f7f7f7;
-}
-
-.print-controls label {
-  display: block;
-  margin: 10px 0;
-}
-
-.print-extra {
-  margin-top: 20px;
-  padding: 10px;
-}
-
-#print-signatures-row {
-  width: 100%;
-  margin: 25px auto;
-  padding: 15px;
-  border: 1px solid #888;
-  border-radius: 10px;
-  page-break-inside: avoid;
-  break-inside: avoid;
-}
-
-#print-signatures-row:not([hidden]) {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  justify-content: center !important;
-  align-items: center !important;
-  gap: 35px;
-}
-
-#print-signatures-row #print-stamp,
-#print-signatures-row #print-signature {
-  display: flex;
-  flex: 0 0 150px;
-  width: 150px;
-  height: 120px;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-#print-signatures-row #print-stamp img,
-#print-signatures-row #print-signature img {
-  display: block !important;
-  width: 80px !important;
-  height: 60px !important;
-  max-width: 80px !important;
-  max-height: 60px !important;
-  object-fit: contain !important;
-  margin: 5px auto !important;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-@page {
-  size: A4;
-  margin: 15mm;
-}
-
-@media print {
-  body {
-    max-width: none;
-    padding: 0;
-    font-size: 12px;
-    color: #000;
-  }
-
-  button,
-  .print-controls {
-    display: none !important;
-  }
-
-  th {
-    background: #eee !important;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  .info,
-  .total,
-  .description {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  .header,
-  .info,
-  table,
-  .total,
-  .description,
-  #print-signatures-row {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  #print-signatures-row {
-    display: flex !important;
-  }
-
-  #print-stamp[hidden],
-  #print-signature[hidden] {
-    display: none !important;
-  }
-}
-
-#print-signatures-row {
-  display: flex !important;
-  flex-direction: row !important;
-  justify-content: center !important;
-  align-items: center !important;
-  width: 100% !important;
-  min-height: 120px !important;
-}
-
-#print-stamp[hidden],
-#print-signature[hidden] {
-  display: none !important;
-}
-
-@media print {
-  #print-signatures-row {
-    display: flex !important;
-  }
-}
-
-</style>
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
+
+    @media print {
+      body {
+        max-width: none;
+        padding: 0;
+        font-size: 12px;
+        color: #000;
+      }
+
+      button,
+      .print-controls {
+        display: none !important;
+      }
+
+      th {
+        background: #eee !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .info,
+      .total,
+      .description {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .header,
+      .info,
+      table,
+      .total,
+      .description,
+      #print-signatures-row {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      #print-stamp[hidden],
+      #print-signature[hidden] {
+        display: none !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-  
-<div class="header">
+  <div class="header">
 
-  <div class="invoice-header-top">
+    <div class="invoice-header-top">
 
-    <div class="brand-info">
-      <h1>دکوریتو</h1>
-      <p>خدمات طراحی و اجرای دکوراسیون داخلی</p>
+      <div class="brand-info">
+        <h1>دکوریتو</h1>
+        <p>خدمات طراحی و اجرای دکوراسیون داخلی</p>
+      </div>
+
+      <div class="invoice-heading">
+        <h2>فاکتور فروش خدمات</h2>
+
+        <div>
+          <strong>شماره فاکتور:</strong>
+          ${invoice.invoiceNumber || invoice.id}
+        </div>
+
+        <div>
+          <strong>تاریخ صدور:</strong>
+          ${formatPersianDate(invoice.date)}
+        </div>
+      </div>
+
     </div>
 
-    <div class="invoice-heading">
-      <h2>فاکتور فروش خدمات</h2>
-
+    <div id="print-address" hidden class="store-header-info">
       <div>
-        <strong>شماره فاکتور:</strong>
-        ${invoice.invoiceNumber || invoice.id}
+        <strong>آدرس:</strong>
+        ${printData.address || "ثبت نشده"}
       </div>
 
       <div>
-        <strong>تاریخ صدور:</strong>
-        ${formatPersianDate(invoice.date)}
+        <strong>تلفن:</strong>
+        ${printData.phone || "ثبت نشده"}
       </div>
     </div>
 
   </div>
-
-  <div id="print-address" hidden class="store-header-info">
-    <div>
-      <strong>آدرس:</strong>
-      ${printData.address || "ثبت نشده"}
-    </div>
-
-    <div>
-      <strong>تلفن:</strong>
-      ${printData.phone || "ثبت نشده"}
-    </div>
-  </div>
-
-</div>
-
 
   <div class="info">
-  <div class="customer-info-title">مشخصات مشتری</div>
+    <div class="customer-info-title">مشخصات مشتری</div>
 
-  <div>
-    <strong>نام مشتری:</strong>
-    ${invoice.customerSnapshot?.name || "نامشخص"}
-  </div>
+    <div>
+      <strong>نام مشتری:</strong>
+      ${invoice.customerSnapshot?.name || "نامشخص"}
+    </div>
 
-  <div>
-    <strong>شماره تماس:</strong>
-    ${invoice.customerSnapshot?.phone || "ثبت نشده"}
+    <div>
+      <strong>شماره تماس:</strong>
+      ${invoice.customerSnapshot?.phone || "ثبت نشده"}
+    </div>
   </div>
-</div>
 
   <table>
     <thead>
@@ -1327,21 +1005,23 @@ th {
   </table>
 
   <div class="total">
-  <div class="total-row">
-    <span>جمع کل:</span>
-    <span>${formatAmount(invoice.subtotal)} تومان</span>
-  </div>
 
-  <div class="total-row">
-    <span>تخفیف:</span>
-    <span>${formatAmount(invoice.discount)} تومان</span>
-  </div>
+    <div class="total-row">
+      <span>جمع کل:</span>
+      <span>${formatAmount(invoice.subtotal)} تومان</span>
+    </div>
 
-  <div class="final-total-row">
-    <span>مبلغ نهایی قابل پرداخت:</span>
-    <span>${formatAmount(invoice.finalTotal)} تومان</span>
+    <div class="total-row">
+      <span>تخفیف:</span>
+      <span>${formatAmount(invoice.discount)} تومان</span>
+    </div>
+
+    <div class="final-total-row">
+      <span>مبلغ نهایی قابل پرداخت:</span>
+      <span>${formatAmount(invoice.finalTotal)} تومان</span>
+    </div>
+
   </div>
-</div>
 
   ${invoice.description ? `
     <div class="description">
@@ -1350,355 +1030,97 @@ th {
     </div>
   ` : ""}
 
-  
   <div class="print-controls">
-  <h3>تنظیمات چاپ</h3>
+    <h3>تنظیمات چاپ</h3>
 
-  <label>
-    <input
-      type="checkbox"
-      onchange="
-        document.getElementById('print-address').hidden = !this.checked
-      "
-    >
-    نمایش آدرس و شماره تماس فروشگاه
-  </label>
+    <label>
+      <input
+        type="checkbox"
+        onchange="
+          document.getElementById('print-address').hidden = !this.checked;
+        "
+      >
+      نمایش آدرس و شماره تماس فروشگاه
+    </label>
 
-  <label>
-    <input
-      type="checkbox"
-      ${printData.stamp ? "" : "disabled"}
-      onchange="
-        document.getElementById('print-stamp').hidden = !this.checked;
-        document.getElementById('print-signatures-row').hidden =
-          document.getElementById('print-stamp').hidden &&
-          document.getElementById('print-signature').hidden;
-      "
-    >
-    نمایش مهر فروشگاه
-  </label>
+    <label>
+      <input
+        type="checkbox"
+        ${printData.stamp ? "" : "disabled"}
+        onchange="
+          document.getElementById('print-stamp').hidden = !this.checked;
+        "
+      >
+      نمایش مهر فروشگاه
+    </label>
 
-  <label>
-    <input
-      type="checkbox"
-      ${printData.signature ? "" : "disabled"}
-      onchange="
-        document.getElementById('print-signature').hidden = !this.checked;
-      "
-    >
-    نمایش امضا
-  </label>
-</div>
-</div>
-
-<div
-
-<div
-  id="print-signatures-row"
-  class="print-extra"
-  
-  style="
-    display:flex;
-    flex-direction:row !important;
-    flex-wrap:nowrap !important;
-    justify-content:center !important;
-    align-items:center !important;
-    direction:ltr !important;
-    width:100% !important;
-    gap:50px !important;
-    margin:30px auto !important;
-    padding:20px !important;
-    border:1px solid #888;
-    border-radius:10px;
-  "
->
-
-  <div
-    id="print-stamp"
-    hidden
-    style="
-      display:flex;
-      flex-direction:column !important;
-      align-items:center !important;
-      justify-content:center !important;
-      width:150px !important;
-      flex:0 0 150px !important;
-      text-align:center !important;
-    "
-
-<div class="print-controls">
-  <h3>تنظیمات چاپ</h3>
-
-  <label>
-    <input
-      type="checkbox"
-      onchange="
-        document.getElementById('print-address').hidden = !this.checked
-      "
-    >
-    نمایش آدرس و شماره تماس فروشگاه
-  </label>
-
-  <label>
-    <input
-      type="checkbox"
-      ${printData.stamp ? "" : "disabled"}
-      onchange="
-        document.getElementById('print-stamp').hidden = !this.checked;
-      "
-    >
-    نمایش مهر فروشگاه
-  </label>
-
-  <label>
-    <input
-      type="checkbox"
-      ${printData.signature ? "" : "disabled"}
-      onchange="
-        document.getElementById('print-signature').hidden = !this.checked;
-      "
-    >
-    نمایش امضا
-  </label>
-</div>
-
-<div
-  id="print-signatures-row"
-  class="print-extra"
-  style="
-    display:flex;
-    flex-direction:row !important;
-    flex-wrap:nowrap !important;
-    justify-content:center !important;
-    align-items:center !important;
-    direction:ltr !important;
-    width:100% !important;
-    gap:50px !important;
-    margin:30px auto !important;
-
-<div class="print-controls">
-  <h3>تنظیمات چاپ</h3>
-
-  <label>
-    <input
-      type="checkbox"
-      onchange="
-        document.getElementById('print-address').hidden = !this.checked
-      "
-    >
-    نمایش آدرس و شماره تماس فروشگاه
-  </label>
-
-  <label>
-    <input
-      type="checkbox"
-      ${printData.stamp ? "" : "disabled"}
-      onchange="
-        document.getElementById('print-stamp').hidden = !this.checked;
-      "
-    >
-    نمایش مهر فروشگاه
-  </label>
-
-  <label>
-    <input
-      type="checkbox"
-      ${printData.signature ? "" : "disabled"}
-      onchange="
-        document.getElementById('print-signature').hidden = !this.checked;
-      "
-    >
-    نمایش امضا
-  </label>
-</div>
-
-<div
-  id="print-signatures-row"
-  class="print-extra"
-  style="
-    display:flex;
-    flex-direction:row !important;
-    flex-wrap:nowrap !important;
-    justify-content:center !important;
-    align-items:center !important;
-    direction:ltr !important;
-    width:100% !important;
-    gap:50px !important;
-    margin:30px auto !important;
-    padding:20px !important;
-    border:1px solid #888;
-    border-radius:10px;
-    min-height:130px;
-  "
->
-
-  <div
-    id="print-stamp"
-    hidden
-    style="
-      display:flex;
-      flex-direction:column !important;
-      align-items:center !important;
-      justify-content:center !important;
-      width:150px !important;
-      flex:0 0 150px !important;
-      text-align:center !important;
-    "
-  >
-    <strong>مهر فروشگاه</strong>
-
-    <img
-      src="${printData.stamp}"
-      alt="مهر فروشگاه"
-      style="
-        display:block !important;
-        width:120px !important;
-        height:90px !important;
-
-<div class="print-controls">
-  <h3>تنظیمات چاپ</h3>
-
-  <label>
-    <input
-      type="checkbox"
-      onchange="
-        document.getElementById('print-address').hidden = !this.checked;
-      "
-    >
-    نمایش آدرس و شماره تماس فروشگاه
-  </label>
-
-  <label>
-    <input
-      type="checkbox"
-      ${printData.stamp ? "" : "disabled"}
-      onchange="
-        document.getElementById('print-stamp').hidden = !this.checked;
-      "
-    >
-    نمایش مهر فروشگاه
-  </label>
-
-  <label>
-    <input
-      type="checkbox"
-      ${printData.signature ? "" : "disabled"}
-      onchange="
-        document.getElementById('print-signature').hidden = !this.checked;
-      "
-    >
-    نمایش امضا
-  </label>
-</div>
-
-<div
-  id="print-signatures-row"
-  class="print-extra"
-  style="
-    display:flex;
-    flex-direction:row !important;
-    flex-wrap:nowrap !important;
-    justify-content:center !important;
-    align-items:center !important;
-    direction:ltr !important;
-    width:100% !important;
-    gap:50px !important;
-    margin:30px auto !important;
-    padding:20px !important;
-    border:1px solid #888;
-    border-radius:10px;
-    min-height:130px;
-  "
->
-  <div
-    id="print-stamp"
-    hidden
-    style="
-      display:flex;
-      flex-direction:column !important;
-      align-items:center !important;
-      justify-content:center !important;
-      width:150px !important;
-      flex:0 0 150px !important;
-      text-align:center !important;
-    "
-  >
-    <strong>مهر فروشگاه</strong>
-
-    <img
-      src="${printData.stamp}"
-      alt="مهر فروشگاه"
-      style="
-        display:block !important;
-        width:120px !important;
-        height:90px !important;
-        object-fit:contain !important;
-      "
-    >
+    <label>
+      <input
+        type="checkbox"
+        ${printData.signature ? "" : "disabled"}
+        onchange="
+          document.getElementById('print-signature').hidden = !this.checked;
+        "
+      >
+      نمایش امضا
+    </label>
   </div>
 
-  <div
-    id="print-signature"
-    hidden
-    style="
-      display:flex;
-      flex-direction:column !important;
-      align-items:center !important;
-      justify-content:center !important;
-      width:150px !important;
-      flex:0 0 150px !important;
-      text-align:center !important;
-    "
-  >
-    <strong>امضای مسئول</strong>
+  <div id="print-signatures-row" class="print-extra">
 
-    <img
-      src="${printData.signature}"
-      alt="امضای مسئول"
-      style="
-        display:block !important;
-        width:120px !important;
-        height:90px !important;
-        object-fit:contain !important;
-      "
-    >
+    <div id="print-stamp" hidden>
+      <strong>مهر فروشگاه</strong>
+
+      <img
+        src="${printData.stamp}"
+        alt="مهر فروشگاه"
+      >
+    </div>
+
+    <div id="print-signature" hidden>
+      <strong>امضای مسئول</strong>
+
+      <img
+        src="${printData.signature}"
+        alt="امضای مسئول"
+      >
+    </div>
+
   </div>
-</div>
 
   <button onclick="window.print()">چاپ فاکتور</button>
-
 
 </body>
 </html>
 `);
 
-printWindow.document.close();
+    printWindow.document.close();
 
     setTimeout(() => {
-  const stampImg = printWindow.document.querySelector(
-    "#print-stamp img"
-  );
+      const stampImg = printWindow.document.querySelector(
+        "#print-stamp img"
+      );
 
-  const signatureImg = printWindow.document.querySelector(
-    "#print-signature img"
-  );
+      const signatureImg = printWindow.document.querySelector(
+        "#print-signature img"
+      );
 
-  console.log("مهر:", stampImg ? {
-    width: stampImg.getBoundingClientRect().width,
-    height: stampImg.getBoundingClientRect().height,
-    naturalWidth: stampImg.naturalWidth,
-    naturalHeight: stampImg.naturalHeight,
-    style: stampImg.getAttribute("style")
-  } : "پیدا نشد");
+      console.log("مهر:", stampImg ? {
+        width: stampImg.getBoundingClientRect().width,
+        height: stampImg.getBoundingClientRect().height,
+        naturalWidth: stampImg.naturalWidth,
+        naturalHeight: stampImg.naturalHeight,
+        style: stampImg.getAttribute("style")
+      } : "پیدا نشد");
 
-  console.log("امضا:", signatureImg ? {
-    width: signatureImg.getBoundingClientRect().width,
-    height: signatureImg.getBoundingClientRect().height,
-    naturalWidth: signatureImg.naturalWidth,
-    naturalHeight: signatureImg.naturalHeight,
-    style: signatureImg.getAttribute("style")
-  } : "پیدا نشد");
-}, 1000);
+      console.log("امضا:", signatureImg ? {
+        width: signatureImg.getBoundingClientRect().width,
+        height: signatureImg.getBoundingClientRect().height,
+        naturalWidth: signatureImg.naturalWidth,
+        naturalHeight: signatureImg.naturalHeight,
+        style: signatureImg.getAttribute("style")
+      } : "پیدا نشد");
+    }, 1000);
 
     showMessage("اطلاعات فاکتور و تنظیمات چاپ دریافت شد.");
 
@@ -1706,7 +1128,9 @@ printWindow.document.close();
     console.error("خطا در آماده‌سازی چاپ:", error);
     showMessage("آماده‌سازی فاکتور برای چاپ ناموفق بود.");
   }
-}
+}  
+
+
 async function loadInvoices() {
   const invoiceList = $("invoice-list");
   if (!invoiceList) return;
