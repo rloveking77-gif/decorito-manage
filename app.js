@@ -1130,6 +1130,317 @@ async function printInvoice(invoiceId, printWindow) {
   }
 }  
 
+async function printPreinvoice(preinvoiceId) {
+  let printWindow = null;
+
+  try {
+    const preinvoice = await getRecord(
+      "invoices",
+      Number(preinvoiceId)
+    );
+
+    if (!preinvoice || preinvoice.type !== "preinvoice") {
+      showMessage("پیش‌فاکتور موردنظر پیدا نشد.");
+      return;
+    }
+
+    // دریافت اطلاعات فروشگاه
+    const address = await getRecord("settings", "storeAddress");
+    const phone = await getRecord("settings", "storePhone");
+
+    const storeAddress = address?.value || "";
+    const storePhone = phone?.value || "";
+
+    if (!storeAddress.trim() || !storePhone.trim()) {
+      showMessage(
+        "برای چاپ پیش‌فاکتور، ابتدا آدرس و شماره تماس فروشگاه را در تنظیمات ثبت کنید."
+      );
+      return;
+    }
+
+    const unitNames = {
+      meter: "متر",
+      roll: "رول",
+      count: "عدد",
+      agreed: "توافقی"
+    };
+
+    const itemsHtml = (preinvoice.items || []).map((item, index) => {
+      const quantity =
+        item.unit === "agreed" ? "-" : item.quantity;
+
+      const price =
+        item.unit === "agreed"
+          ? item.agreedAmount
+          : item.price;
+
+      return `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${item.name || "-"}</td>
+          <td>${unitNames[item.unit] || item.unit || "-"}</td>
+          <td>${quantity}</td>
+          <td>${formatAmount(price)}</td>
+          <td>${formatAmount(item.total)}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const customer = preinvoice.customerSnapshot || {};
+
+    printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+      showMessage("مرورگر اجازه باز کردن پنجره چاپ را نداد.");
+      return;
+    }
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html lang="fa" dir="rtl">
+      <head>
+        <meta charset="UTF-8">
+        <title>پیش‌فاکتور دکوریتو</title>
+
+        <style>
+          @page {
+            size: A4;
+            margin: 15mm;
+          }
+
+          * {
+            box-sizing: border-box;
+          }
+
+          body {
+            font-family: Tahoma, Arial, sans-serif;
+            direction: rtl;
+            color: #222;
+            font-size: 13px;
+            line-height: 2;
+            margin: 0;
+          }
+
+          .header {
+            text-align: center;
+            border-bottom: 2px solid #222;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+          }
+
+          .header h1 {
+            font-size: 26px;
+            margin: 0;
+          }
+
+          .header h2 {
+            font-size: 17px;
+            font-weight: normal;
+            margin: 5px 0;
+          }
+
+          .store-info {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 12px;
+          }
+
+          .document-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+          }
+
+          .section {
+            border: 1px solid #888;
+            padding: 10px 14px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+          }
+
+          .section h3 {
+            margin: 0 0 8px;
+            font-size: 15px;
+          }
+
+          table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+          }
+
+          th, td {
+            border: 1px solid #888;
+            padding: 8px 5px;
+            text-align: center;
+          }
+
+          th {
+            background: #eee;
+            font-weight: bold;
+          }
+
+          .totals {
+            width: 310px;
+            margin-right: auto;
+            margin-top: 20px;
+          }
+
+          .total-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #ddd;
+            padding: 5px 8px;
+          }
+
+          .final-total {
+            font-weight: bold;
+            font-size: 16px;
+            border-top: 2px solid #222;
+            margin-top: 5px;
+            padding-top: 10px;
+          }
+
+          .description {
+            margin-top: 20px;
+          }
+
+          .footer {
+            text-align: center;
+            margin-top: 35px;
+            border-top: 1px solid #aaa;
+            padding-top: 12px;
+            font-size: 11px;
+          }
+
+          .print-button {
+            display: block;
+            margin: 25px auto;
+            padding: 10px 35px;
+            font-size: 15px;
+            cursor: pointer;
+          }
+
+          @media print {
+            .print-button {
+              display: none;
+            }
+
+            body {
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+          }
+        </style>
+      </head>
+
+      <body>
+
+        <div class="header">
+          <h1>دکوریتو</h1>
+          <h2>پیش‌فاکتور خدمات دکوراسیون داخلی</h2>
+
+          <div class="store-info">
+            <div>آدرس: ${storeAddress}</div>
+            <div>شماره تماس: ${storePhone}</div>
+          </div>
+        </div>
+
+        <div class="document-info">
+          <div>
+            <strong>شماره پیش‌فاکتور:</strong>
+            ${preinvoice.preinvoiceNumber || preinvoice.id}
+          </div>
+
+          <div>
+            <strong>تاریخ:</strong>
+            ${formatPersianDate(preinvoice.date)}
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>مشخصات مشتری</h3>
+          <div>نام مشتری: ${customer.name || "ثبت نشده"}</div>
+          <div>شماره تماس: ${customer.phone || "-"}</div>
+          <div>آدرس: ${customer.address || "-"}</div>
+        </div>
+
+        <div class="section">
+          <h3>شرح خدمات و برآورد هزینه</h3>
+
+          <table>
+            <thead>
+              <tr>
+                <th>ردیف</th>
+                <th>شرح خدمات</th>
+                <th>واحد</th>
+                <th>مقدار</th>
+                <th>قیمت واحد</th>
+                <th>جمع</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${itemsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="totals">
+          <div class="total-row">
+            <span>جمع خدمات:</span>
+            <strong>${formatAmount(preinvoice.subtotal)}</strong>
+          </div>
+
+          <div class="total-row">
+            <span>تخفیف:</span>
+            <strong>${formatAmount(preinvoice.discount)}</strong>
+          </div>
+
+          <div class="total-row">
+            <span>درصد تخفیف:</span>
+            <strong>${preinvoice.discountPercent || 0}٪</strong>
+          </div>
+
+          <div class="total-row final-total">
+            <span>مبلغ نهایی:</span>
+            <strong>${formatAmount(preinvoice.finalTotal)} تومان</strong>
+          </div>
+        </div>
+
+        <div class="description">
+          <strong>توضیحات:</strong>
+          ${preinvoice.description || "-"}
+        </div>
+
+        <div class="footer">
+          این سند پیش‌فاکتور و برآورد هزینه خدمات است و فاکتور قطعی محسوب نمی‌شود.
+          <br>
+          با سپاس از اعتماد شما به دکوریتو
+        </div>
+
+        <button class="print-button" onclick="window.print()">
+          چاپ پیش‌فاکتور
+        </button>
+
+      </body>
+      </html>
+    `);
+
+    printWindow.document.close();
+
+    showMessage("پیش‌فاکتور برای چاپ آماده شد.");
+
+  } catch (error) {
+    console.error("خطا در چاپ پیش‌فاکتور:", error);
+
+    if (printWindow && !printWindow.closed) {
+      printWindow.close();
+    }
+
+    showMessage("آماده‌سازی پیش‌فاکتور برای چاپ ناموفق بود.");
+  }
+}
 
 async function loadInvoices() {
   const invoiceList = $("invoice-list");
@@ -1685,13 +1996,24 @@ console.log("فاکتورهای قطعی موجود:", allFinalInvoices);
       );
 
       card.append(
+            // دکمه چاپ پیش‌فاکتور
+      const printButton = document.createElement("button");
+      printButton.type = "button";
+      printButton.textContent = "چاپ پیش‌فاکتور";
+
+      printButton.addEventListener("click", () => {
+        printPreinvoice(preinvoice.id);
+      });
+
+      card.append(
         title,
         date,
         total,
         customer,
         status,
         detailButton,
-        detailBox
+        detailBox,
+        printButton
       );
 
       // پیش‌فاکتورهای تبدیل‌نشده
