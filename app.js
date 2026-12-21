@@ -853,33 +853,52 @@ th {
   margin: 10px 0;
 }
 
+
 .print-extra {
   margin-top: 20px;
   padding: 10px;
   line-height: 2;
 }
 
+#print-signatures-row {
+  width: 100%;
+  margin: 25px auto;
+  padding: 10px 0;
+}
+
+#print-signatures-row:not([hidden]) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 40px;
+}
+
 #print-stamp,
 #print-signature {
-  width: 180px;
-  height: 140px;
+  display: flex;
+  flex: 0 0 150px;
+  width: 150px;
+  height: 110px;
   align-items: center;
   justify-content: center;
 }
 
-#print-stamp:not([hidden]),
-#print-signature:not([hidden]) {
-  display: flex;
+#print-stamp img,
+#print-signature img {
+  display: block;
+  max-width: 120px;
+  max-height: 100px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
 }
 
-.print-extra.signatures-row:not([hidden]) {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 50px;
-  width: 100%;
-  margin: 20px auto;
+[hidden] {
+  display: none !important;
 }
+
 
 .print-extra img {
   max-width: 160px;
