@@ -1068,9 +1068,28 @@ th {
   padding: 15px 18px;
   border: 1px solid #777;
   border-radius: 5px;
-  line-height: 2.4;
-  font-weight: bold;
   background: #f5f5f5;
+  font-weight: bold;
+  line-height: 2.2;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  font-size: 12px;
+}
+
+.final-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding: 12px 0 0;
+  border-top: 2px solid #333;
+  font-size: 16px;
+  font-weight: bold;
 }
 
 .total strong {
@@ -1084,7 +1103,17 @@ th {
 .description {
   margin-top: 20px;
   padding: 12px 15px;
-  border: 1px solid #aaa;
+  border: 1px solid #999;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 2;
+  background: #fafafa;
+}
+
+.description strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
 }
 
 .print-controls {
@@ -1159,6 +1188,7 @@ th {
     max-width: none;
     padding: 0;
     font-size: 12px;
+    color: #000;
   }
 
   button,
@@ -1172,8 +1202,30 @@ th {
     -webkit-print-color-adjust: exact;
   }
 
-  .info {
-    background: #fff;
+  .info,
+  .total,
+  .description {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .header,
+  .info,
+  table,
+  .total,
+  .description,
+  #print-signatures-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #print-signatures-row {
+    display: flex !important;
+  }
+
+  #print-stamp[hidden],
+  #print-signature[hidden] {
+    display: none !important;
   }
 }
 
@@ -1275,14 +1327,21 @@ th {
   </table>
 
   <div class="total">
-    جمع کل: ${formatAmount(invoice.subtotal)}
-    <br>
-
-    تخفیف: ${formatAmount(invoice.discount)}
-    <br>
-
-    مبلغ نهایی: ${formatAmount(invoice.finalTotal)}
+  <div class="total-row">
+    <span>جمع کل:</span>
+    <span>${formatAmount(invoice.subtotal)} تومان</span>
   </div>
+
+  <div class="total-row">
+    <span>تخفیف:</span>
+    <span>${formatAmount(invoice.discount)} تومان</span>
+  </div>
+
+  <div class="final-total-row">
+    <span>مبلغ نهایی قابل پرداخت:</span>
+    <span>${formatAmount(invoice.finalTotal)} تومان</span>
+  </div>
+</div>
 
   ${invoice.description ? `
     <div class="description">
