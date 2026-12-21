@@ -1227,7 +1227,7 @@ th {
   class="print-extra"
   hidden
   style="
-    display:flex !important;
+    display:flex;
     flex-direction:row !important;
     flex-wrap:nowrap !important;
     justify-content:center !important;
@@ -1246,7 +1246,7 @@ th {
     id="print-stamp"
     hidden
     style="
-      display:flex !important;
+      display:flex;
       flex-direction:column !important;
       align-items:center !important;
       justify-content:center !important;
@@ -1273,7 +1273,7 @@ th {
     id="print-signature"
     hidden
     style="
-      display:flex !important;
+      display:flex;
       flex-direction:column !important;
       align-items:center !important;
       justify-content:center !important;
