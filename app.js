@@ -879,38 +879,43 @@ th {
   line-height: 2;
 }
 
+
 #print-signatures-row {
   width: 100%;
   margin: 25px auto;
-  padding: 10px 0;
+  padding: 15px;
+  border: 1px solid #888;
+  border-radius: 10px;
+  page-break-inside: avoid;
+  break-inside: avoid;
 }
 
 #print-signatures-row:not([hidden]) {
   display: flex !important;
   flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  justify-content: center !important;
-  align-items: center !important;
-  gap: 40px;
+  justify-content: center;
+  align-items: center;
+  gap: 35px;
 }
 
 #print-stamp,
 #print-signature {
+  width: 180px;
+  height: 130px;
   display: flex;
-  flex: 0 0 150px;
-  width: 150px;
-  height: 110px;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 #print-stamp img,
 #print-signature img {
   display: block;
-  max-width: 120px;
-  max-height: 100px;
   width: auto;
   height: auto;
+  max-width: 130px;
+  max-height: 90px;
   object-fit: contain;
 }
 
@@ -1077,18 +1082,27 @@ th {
 </div>
 
 <div
-  id="print-signatures-row"
-  class="print-extra signatures-row"
-  hidden
-  style="break-inside:avoid;page-break-inside:avoid;"
->
+
+<div id="print-signatures-row" class="print-extra signatures-row" hidden>
+
   <div id="print-stamp" hidden>
+    <strong>مهر فروشگاه</strong>
     <img
       src="${printData.stamp}"
       alt="مهر فروشگاه"
-      style="width:120px;height:100px;max-width:120px;max-height:100px;object-fit:contain;"
     >
   </div>
+
+  <div id="print-signature" hidden>
+    <strong>امضای مسئول</strong>
+    <img
+      src="${printData.signature}"
+      alt="امضای مسئول"
+    >
+  </div>
+
+</div>
+
 
   <div id="print-signature" hidden>
     <img
