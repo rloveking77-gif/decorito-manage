@@ -3305,7 +3305,6 @@ on("settings-signature", "change", event => {
 // ==========================================
 
 on("save-print-settings", "click", async event => {
-on("save-print-settings", "click", async event => {
   const saveButton = event.currentTarget;
 
   try {
