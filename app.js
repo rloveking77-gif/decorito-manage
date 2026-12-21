@@ -1995,8 +1995,26 @@ console.log("فاکتورهای قطعی موجود:", allFinalInvoices);
         finalTotal
       );
 
-      card.append(
             // دکمه چاپ پیش‌فاکتور
+      const printButton = document.createElement("button");
+      printButton.type = "button";
+      printButton.textContent = "چاپ پیش‌فاکتور";
+
+      printButton.addEventListener("click", () => {
+        printPreinvoice(preinvoice.id);
+      });
+
+      card.append(
+        title,
+        date,
+        total,
+        customer,
+        status,
+        detailButton,
+        detailBox,
+        printButton
+      );
+      
       const printButton = document.createElement("button");
       printButton.type = "button";
       printButton.textContent = "چاپ پیش‌فاکتور";
