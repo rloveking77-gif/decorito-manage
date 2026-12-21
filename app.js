@@ -2030,6 +2030,22 @@ console.log("فاکتورهای قطعی موجود:", allFinalInvoices);
         customer,
         status,
         detailButton,
+              // دکمه چاپ پیش‌فاکتور
+      const printButton = document.createElement("button");
+      printButton.type = "button";
+      printButton.textContent = "چاپ پیش‌فاکتور";
+
+      printButton.addEventListener("click", () => {
+        printPreinvoice(preinvoice.id);
+      });
+
+      card.append(
+        title,
+        date,
+        total,
+        customer,
+        status,
+        detailButton,
         detailBox,
         printButton
       );
@@ -2069,6 +2085,7 @@ console.log("فاکتورهای قطعی موجود:", allFinalInvoices);
           editButton,
           deleteButton
         );
+      }
       }
 
       list.appendChild(card);
