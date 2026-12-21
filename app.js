@@ -661,6 +661,9 @@ printWindow.document.write(`
 <head>
   <meta charset="UTF-8">
   <title>فاکتور دکوریتو</title>
+[hidden] {
+  display: none !important;
+}
 
 <style>
   * {
@@ -3302,13 +3305,14 @@ on("settings-signature", "change", event => {
 // ==========================================
 
 on("save-print-settings", "click", async event => {
+on("save-print-settings", "click", async event => {
   const saveButton = event.currentTarget;
 
   try {
     saveButton.disabled = true;
     saveButton.textContent = "در حال ذخیره...";
 
-    // ذخیره تصویر مهر، در صورت انتخاب تصویر جدید
+    // ذخیره تصویر مهر
     if (selectedStampImage !== null) {
       await updateRecord("settings", {
         key: "stampImage",
@@ -3316,7 +3320,7 @@ on("save-print-settings", "click", async event => {
       });
     }
 
-    // ذخیره تصویر امضا، در صورت انتخاب تصویر جدید
+    // ذخیره تصویر امضا
     if (selectedSignatureImage !== null) {
       await updateRecord("settings", {
         key: "signatureImage",
@@ -3324,22 +3328,24 @@ on("save-print-settings", "click", async event => {
       });
     }
 
-    // ذخیره آدرس فروشگاه
+    // دریافت آدرس و شماره تماس
     const address = $("settings-store-address").value.trim();
+    const phone = $("settings-store-phone").value.trim();
 
-await updateRecord("settings", {
-  key: "storePhone",
-  value: phone
-});
-
+    // ذخیره آدرس فروشگاه
     await updateRecord("settings", {
       key: "storeAddress",
       value: address
     });
 
+    // ذخیره شماره تماس فروشگاه
+    await updateRecord("settings", {
+      key: "storePhone",
+      value: phone
+    });
+
     showMessage("تنظیمات چاپ با موفقیت ذخیره شد.");
 
-    // بارگذاری دوباره اطلاعات ذخیره‌شده
     await loadPrintSettings();
 
   } catch (error) {
