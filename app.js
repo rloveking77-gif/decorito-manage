@@ -1227,17 +1227,19 @@ th {
   <div id="print-stamp" hidden>
     <strong>مهر فروشگاه</strong>
     <img
-      src="${printData.stamp}"
-      alt="مهر فروشگاه"
-    >
+  src="${printData.stamp}"
+  alt="مهر فروشگاه"
+  style="width:80px !important; height:60px !important; max-width:80px !important; max-height:60px !important; object-fit:contain !important;"
+>
   </div>
 
   <div id="print-signature" hidden>
     <strong>امضای مسئول</strong>
     <img
-      src="${printData.signature}"
-      alt="امضای مسئول"
-    >
+  src="${printData.signature}"
+  alt="امضای مسئول"
+  style="width:80px !important; height:60px !important; max-width:80px !important; max-height:60px !important; object-fit:contain !important;"
+>
   </div>
 
 </div>
